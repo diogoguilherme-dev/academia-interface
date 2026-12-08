@@ -26,7 +26,7 @@ Aplicação front-end desenvolvida em React para o **Forge Gym**, plataforma de 
 
 1. **Clone o repositório:**
    ```bash
-   git clone [https://github.com/diogoguilherme-dev/academia-interface.git](https://github.com/diogoguilherme-dev/academia-interface.git)
+   git clone https://github.com/diogoguilherme-dev/academia-interface.git
    cd academia-interface
    ```
 
