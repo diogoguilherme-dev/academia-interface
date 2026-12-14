@@ -76,6 +76,12 @@ export const ContainerButtons = styled.div`
   align-items: flex-start;
   gap: 14px;
   flex-wrap: wrap;
+
+  @media ${device.mobile} {
+    flex-direction: column;
+    align-items: center;
+    gap: 12px;
+  }
 `;
 
 export const AlertStatusContainer = styled.div`
@@ -83,6 +89,11 @@ export const AlertStatusContainer = styled.div`
   flex-direction: column;
   align-items: center;
   gap: 8px;
+
+  @media ${device.mobile} {
+    width: 100%;
+    max-width: 240px;
+  }
 `;
 
 export const ButtonStatus = styled.button`
@@ -141,7 +152,6 @@ export const ButtonStatus = styled.button`
 
   @media ${device.mobile} {
     width: 100%;
-    min-width: 110px;
   }
 `;
 
