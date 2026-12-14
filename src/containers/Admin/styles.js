@@ -1,14 +1,6 @@
 import styled from 'styled-components';
-import { Link } from 'react-router-dom';
 
-export const Container = styled.section`
-  display: flex;
-  height: 100vh;
-  width: 100vw;
-`;
-
-export const RightContainer = styled.section`
+export const Container = styled.div`
   width: 100%;
+  flex: 1;
 `;
-
-export const ContentRightContainer = styled.section``;

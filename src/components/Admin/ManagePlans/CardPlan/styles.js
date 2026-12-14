@@ -1,107 +1,117 @@
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import styled from 'styled-components';
+import { device } from '../../../../styles/breakpoints';
 
 export const Container = styled.div`
-  margin-top: 40px;
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+
+  > h2 {
+    font-size: var(--title-h3-style-font-size);
+    font-weight: var(--title-h3-style-font-weight);
+  }
+`;
+
+export const EmptyMessage = styled.p`
+  font-size: 0.95rem;
+  color: var(--tertiary-text-color);
 `;
 
 export const WrapperContainerPlan = styled.div`
-  display: grid;
-  grid-template-columns: 450px 450px 450px;
-  justify-content: center;
-  align-items: center;
   width: 100%;
-  margin-top: 40px;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+  gap: 20px;
+
+  @media ${device.mobile} {
+    grid-template-columns: 1fr;
+  }
 `;
 
-export const ContainerPlan = styled.div`
-  width: 410px;
-  height: 185px;
+export const PlanCardItem = styled.article`
+  width: 100%;
+  min-height: 185px;
   background-color: var(--background-cards-color);
   border: 2px solid var(--border-cards-color);
-  border-radius: 20px;
-  padding: 15px;
+  border-radius: 18px;
+  padding: 20px;
   display: flex;
-  align-items: center;
-  margin-top: 20px;
+  transition: border-color 0.2s ease;
+
+  &:hover {
+    border-color: var(--border-hover-unselected-color);
+  }
 `;
 
 export const ContentContainer = styled.div`
+  width: 100%;
   display: flex;
   flex-direction: column;
   justify-content: space-between;
-  width: 100%;
-  height: 100%;
+  gap: 12px;
 
   p {
-    font-size: var(--paragraph-h3-style-font-size);
-    font-weight: (--paragraph-h3-style-font-weigth);
+    font-size: 0.95rem;
+    line-height: 1.4;
     color: var(--tertiary-text-color);
   }
 `;
+
 export const ContainerAlignButtons = styled.div`
   width: 100%;
   display: flex;
   justify-content: space-between;
-  align-items: center;
+  align-items: flex-start;
+  gap: 10px;
+
+  h3 {
+    font-size: 1.15rem;
+    font-weight: 700;
+    text-transform: capitalize;
+  }
 `;
 
 export const ContainerActions = styled.div`
-  display: flex;
+  display: inline-flex;
   align-items: center;
-  gap: 8px;
+  gap: 6px;
+  flex-shrink: 0;
 `;
 
 export const ActionButton = styled.button`
   background: transparent;
   border: none;
-  border-radius: 6px;
-  width: 50px;
-  height: 32px;
-  display: flex;
+  border-radius: 8px;
+  width: 36px;
+  height: 34px;
+  display: inline-flex;
   align-items: center;
   justify-content: center;
-  color: #a1a1aa;
-  cursor: pointer;
+  color: var(--tertiary-text-color);
   transition: all 0.2s ease;
 
   svg {
-    font-size: 14px;
+    font-size: 0.95rem;
   }
 
   &.edit:hover {
-    background-color: rgba(200, 245, 30, 0.1);
-
-    &:hover {
-      path {
-        color: #c8f51e;
-      }
-    }
+    background-color: var(--rgba-secondary-color);
+    color: var(--secondary-color);
   }
 
   &.delete:hover {
-    background-color: rgba(239, 68, 68, 0.1);
-
-    path {
-      color: var(--alert-color);
-    }
+    background-color: var(--inactive-buttons-background-color);
+    color: var(--alert-color);
   }
 `;
 
-export const PenToSquareIcon = styled(FontAwesomeIcon)`
-  path {
-    color: var(--tertiary-text-color);
-  }
-`;
+export const PenToSquareIcon = styled(FontAwesomeIcon)``;
 
-export const TrashCanIcon = styled(FontAwesomeIcon)`
-  path {
-    color: var(--tertiary-text-color);
-  }
-`;
+export const TrashCanIcon = styled(FontAwesomeIcon)``;
 
-export const Value = styled.h2`
-  font-size: var(--title-h1-style-font-size);
-  font-weight: var(--title-h1-style-font-weigth);
-  color: var(--secondary-color);
+export const Value = styled.p`
+  font-size: var(--title-h1-style-font-size) !important;
+  font-weight: var(--title-h1-style-font-weight);
+  color: var(--secondary-color) !important;
 `;

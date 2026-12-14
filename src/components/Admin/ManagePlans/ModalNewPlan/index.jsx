@@ -1,22 +1,20 @@
-import {
-  Container,
-  Title,
-  ContainerDescription,
-  Inputs,
-  InputDescription,
-  ContainerSaveButton,
-} from './styles';
 import { useState } from 'react';
 import { usePlans } from '../../../../hooks/PlanContext';
-
 import {
   formatCurrencyInput,
   parseCurrencyToNumber,
 } from '../../../../utils/currencyFormatter';
+import {
+  ModalForm,
+  Title,
+  FieldGroup,
+  Inputs,
+  InputDescription,
+  ContainerSaveButton,
+} from './styles';
 
 export function ModalNewPlan({ isOpen, onClose }) {
   const { createPlan } = usePlans();
-
   const [name, setName] = useState('');
   const [value, setValue] = useState('');
   const [description, setDescription] = useState('');
@@ -35,12 +33,10 @@ export function ModalNewPlan({ isOpen, onClose }) {
 
   async function handleSubmit(event) {
     event.preventDefault();
-
     if (isSubmitting) return;
 
     try {
       setIsSubmitting(true);
-
       const success = await createPlan({
         name,
         value: parseCurrencyToNumber(value),
@@ -57,60 +53,72 @@ export function ModalNewPlan({ isOpen, onClose }) {
   }
 
   return (
-    <Container
-      as="form"
+    <ModalForm
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="new-plan-modal-title"
       onSubmit={handleSubmit}
       onClick={(e) => e.stopPropagation()}
     >
       <Title>
-        <h3>Criar novo Plano</h3>
+        <h2 id="new-plan-modal-title">Criar novo Plano</h2>
         <button
+          type="button"
+          aria-label="Fechar modal"
           onClick={(e) => {
             e.stopPropagation();
-            onClose();
+            handleClose();
           }}
         >
-          x
+          ×
         </button>
       </Title>
 
-      <ContainerDescription>
-        <p>Nome do Plano</p>
+      <FieldGroup>
+        <label htmlFor="new-plan-name">Nome do Plano</label>
         <Inputs
+          id="new-plan-name"
           type="text"
           placeholder="Trimestral"
           value={name}
           onChange={(e) => setName(e.target.value)}
         />
-      </ContainerDescription>
-      <ContainerDescription>
-        <p>Duração do Plano (Dias)</p>
+      </FieldGroup>
+
+      <FieldGroup>
+        <label htmlFor="new-plan-duration">Duração do Plano (Dias)</label>
         <Inputs
+          id="new-plan-duration"
           type="number"
           placeholder="90"
           value={duration_days}
           onChange={(e) => setDuration_days(e.target.value)}
         />
-      </ContainerDescription>
-      <ContainerDescription>
-        <p>Valor do Plano (R$)</p>
+      </FieldGroup>
+
+      <FieldGroup>
+        <label htmlFor="new-plan-value">Valor do Plano (R$)</label>
         <Inputs
+          id="new-plan-value"
           type="text"
           inputMode="numeric"
           placeholder="0,00"
           value={value}
           onChange={(e) => setValue(formatCurrencyInput(e.target.value))}
         />
-      </ContainerDescription>
-      <ContainerDescription>
-        <p>Descrição do Plano (opcional)</p>
+      </FieldGroup>
+
+      <FieldGroup>
+        <label htmlFor="new-plan-description">
+          Descrição do Plano (opcional)
+        </label>
         <InputDescription
-          placeholder="ex: Acesso livre a todas as áreas da academia."
-          id="input-description"
+          id="new-plan-description"
+          placeholder="Ex: Acesso livre a todas as áreas da academia."
           value={description}
           onChange={(e) => setDescription(e.target.value)}
         />
-      </ContainerDescription>
+      </FieldGroup>
 
       <ContainerSaveButton>
         <button type="button" onClick={handleClose} className="cancel-button">
@@ -120,6 +128,6 @@ export function ModalNewPlan({ isOpen, onClose }) {
           {isSubmitting ? 'Salvando...' : 'Salvar Plano'}
         </button>
       </ContainerSaveButton>
-    </Container>
+    </ModalForm>
   );
 }

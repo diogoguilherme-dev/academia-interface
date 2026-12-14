@@ -1,70 +1,88 @@
 import styled from 'styled-components';
+import { device } from '../../../styles/breakpoints';
 
 export const Container = styled.div`
   width: 100%;
-  height: 100vh;
-  position: relative;
+  flex: 1;
+  background-color: var(--background-color);
 `;
 
-export const ModalContainer = styled.div`
-  width: 100%;
-  height: 100vh;
+export const ModalOverlay = styled.div`
+  position: fixed;
+  inset: 0;
+  padding: 20px;
   display: flex;
-  flex-direction: column;
   justify-content: center;
   align-items: center;
-
-  position: absolute;
-  background-color: rgba(25, 25, 25, 0.6);
-  height: 100vh;
-  width: 100%;
-  z-index: 3;
-  left: 0;
+  background-color: var(--overlay-backdrop-color);
+  z-index: 40;
 `;
 
 export const ContentContainer = styled.div`
   width: 100%;
-  height: 100%;
-  padding: 30px;
+  max-width: 1400px;
+  margin: 0 auto;
+  padding: 32px;
+  display: flex;
+  flex-direction: column;
+  gap: 28px;
+
+  @media ${device.tablet} {
+    padding: 24px 18px;
+    gap: 22px;
+  }
 `;
 
-export const UpContainer = styled.div`
+export const UpContainer = styled.header`
   width: 100%;
   display: flex;
   justify-content: space-between;
+  align-items: center;
+  gap: 16px;
+  flex-wrap: wrap;
+
+  @media ${device.mobile} {
+    flex-direction: column;
+    align-items: stretch;
+  }
 `;
 
 export const Title = styled.div`
-  h2 {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+
+  h1 {
     font-size: var(--title-h1-style-font-size);
-    font-weight: var(--title-h1-style-font-weigth);
+    font-weight: var(--title-h1-style-font-weight);
   }
 
   p {
     font-size: var(--paragraph-h3-style-font-size);
-    font-weight: (--paragraph-h3-style-font-weigth);
+    font-weight: var(--paragraph-h3-style-font-weight);
     color: var(--tertiary-text-color);
   }
 `;
 
 export const ButtonModalPlan = styled.button`
-  display: flex;
+  display: inline-flex;
   align-items: center;
   justify-content: center;
+  gap: 6px;
   background-color: var(--secondary-color);
-  width: 150px;
+  min-width: 155px;
   height: 45px;
-  border-radius: 16px;
-  border: none;
-  text-decoration: none;
-
+  padding: 0 18px;
+  border-radius: 14px;
+  border: 2px solid transparent;
   color: var(--secondary-text-color);
   font-weight: 700;
-  font-size: 15px;
+  font-size: 0.95rem;
+  transition: all 0.2s ease;
 
   span {
     color: var(--secondary-text-color);
-    margin-right: 3px;
+    font-size: 1.1rem;
   }
 
   &:hover {
@@ -75,15 +93,12 @@ export const ButtonModalPlan = styled.button`
   &:active {
     background-color: var(--active-buttons-background-color);
   }
-`;
 
-export const ContentPlanContainer = styled.div`
-  margin-top: 70px;
-
-  h3 {
-    font-size: var(--title-h3-style-font-size);
-    font-weight: var(--title-h3-style-font-weigth);
+  @media ${device.mobile} {
+    width: 100%;
   }
 `;
 
-export const ContainerCardPlan = styled.div``;
+export const ContainerCardPlan = styled.section`
+  width: 100%;
+`;

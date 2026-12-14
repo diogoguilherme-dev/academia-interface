@@ -1,32 +1,32 @@
+import { useState } from 'react';
+import { usePlans } from '../../../../hooks/PlanContext';
 import {
-  Container,
+  formatCurrencyInput,
+  parseCurrencyToNumber,
+} from '../../../../utils/currencyFormatter';
+import {
+  ModalForm,
   Title,
-  ContainerDescription,
+  FieldGroup,
   MoneyInputWrapper,
   Inputs,
   InputDescription,
   ContainerSaveButton,
 } from './styles';
-import { useState } from 'react';
-import { usePlans } from '../../../../hooks/PlanContext';
-
-import {
-  formatCurrencyInput,
-  parseCurrencyToNumber,
-} from '../../../../utils/currencyFormatter';
 
 export function ModalUpdatePlan({ isOpen, onClose, plan }) {
   const { updatePlan } = usePlans();
-
   const [name, setName] = useState(plan?.name || '');
   const [value, setValue] = useState(
-    formatCurrencyInput(String(Math.round(plan?.value * 100))) || '',
+    plan?.value != null
+      ? formatCurrencyInput(String(Math.round(Number(plan.value) * 100)))
+      : '',
   );
   const [description, setDescription] = useState(plan?.description || '');
-  const [duration_days, setDuration_days] = useState(plan.duration_days || '');
+  const [duration_days, setDuration_days] = useState(plan?.duration_days || '');
   const [isSubmitting, setIsSubmitting] = useState(false);
 
-  if (!isOpen) return null;
+  if (!isOpen || !plan) return null;
 
   function handleClose() {
     setName('');
@@ -38,12 +38,10 @@ export function ModalUpdatePlan({ isOpen, onClose, plan }) {
 
   async function handleSubmit(event) {
     event.preventDefault();
-
     if (isSubmitting) return;
 
     try {
       setIsSubmitting(true);
-
       const success = await updatePlan(plan.id, {
         name: name.trim() || undefined,
         value: value ? parseCurrencyToNumber(value) : undefined,
@@ -60,62 +58,75 @@ export function ModalUpdatePlan({ isOpen, onClose, plan }) {
   }
 
   return (
-    <Container
-      as="form"
+    <ModalForm
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="update-plan-modal-title"
       onSubmit={handleSubmit}
       onClick={(e) => e.stopPropagation()}
     >
       <Title>
-        <h3>Atualizar Plano: {plan.name}</h3>
+        <h2 id="update-plan-modal-title">Atualizar Plano: {plan.name}</h2>
         <button
+          type="button"
+          aria-label="Fechar modal"
           onClick={(e) => {
             e.stopPropagation();
             onClose();
           }}
         >
-          x
+          ×
         </button>
       </Title>
 
-      <ContainerDescription>
-        <p>Nome do Plano</p>
+      <FieldGroup>
+        <label htmlFor="edit-plan-name">Nome do Plano</label>
         <Inputs
+          id="edit-plan-name"
           type="text"
           value={name}
           placeholder="Trimestral"
           onChange={(e) => setName(e.target.value)}
         />
-      </ContainerDescription>
-      <ContainerDescription>
-        <p>Duração do Plano (Dias)</p>
+      </FieldGroup>
+
+      <FieldGroup>
+        <label htmlFor="edit-plan-duration">Duração do Plano (Dias)</label>
         <Inputs
+          id="edit-plan-duration"
           type="number"
           value={duration_days}
           placeholder="90"
           onChange={(e) => setDuration_days(e.target.value)}
         />
-      </ContainerDescription>
-      <ContainerDescription>
-        <p>Valor do Plano (R$)</p>
+      </FieldGroup>
+
+      <FieldGroup>
+        <label htmlFor="edit-plan-value">Valor do Plano (R$)</label>
         <MoneyInputWrapper>
           <span>R$</span>
-          <Inputs
+          <input
+            id="edit-plan-value"
             type="text"
             inputMode="numeric"
             value={value}
-            placeholder="210"
+            placeholder="0,00"
             onChange={(e) => setValue(formatCurrencyInput(e.target.value))}
           />
         </MoneyInputWrapper>
-      </ContainerDescription>
-      <ContainerDescription>
-        <p>Descrição do Plano (opcional)</p>
+      </FieldGroup>
+
+      <FieldGroup>
+        <label htmlFor="edit-plan-description">
+          Descrição do Plano (opcional)
+        </label>
         <InputDescription
+          id="edit-plan-description"
           placeholder="Ex: Acesso livre por toda a área de alunos da Academia."
           value={description}
           onChange={(e) => setDescription(e.target.value)}
         />
-      </ContainerDescription>
+      </FieldGroup>
 
       <ContainerSaveButton>
         <button type="button" onClick={handleClose} className="cancel-button">
@@ -125,6 +136,6 @@ export function ModalUpdatePlan({ isOpen, onClose, plan }) {
           {isSubmitting ? 'Salvando...' : 'Salvar Plano'}
         </button>
       </ContainerSaveButton>
-    </Container>
+    </ModalForm>
   );
 }

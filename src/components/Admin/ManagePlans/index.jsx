@@ -1,16 +1,16 @@
 import { useState } from 'react';
 import { CardPlan } from './CardPlan';
 import { ModalNewPlan } from './ModalNewPlan';
+import { ModalUpdatePlan } from './ModalUpdatePlan';
 import {
   Container,
-  ModalContainer,
+  ModalOverlay,
   ContentContainer,
   UpContainer,
   Title,
   ButtonModalPlan,
   ContainerCardPlan,
 } from './styles';
-import { ModalUpdatePlan } from './ModalUpdatePlan';
 
 export function ManagePlans() {
   const [modalNewPlan, setModalNewPlan] = useState(false);
@@ -19,32 +19,32 @@ export function ManagePlans() {
   return (
     <Container>
       {modalNewPlan && (
-        <ModalContainer onClick={() => setModalNewPlan(false)}>
+        <ModalOverlay onClick={() => setModalNewPlan(false)}>
           <ModalNewPlan
             isOpen={modalNewPlan}
             onClose={() => setModalNewPlan(false)}
           />
-        </ModalContainer>
+        </ModalOverlay>
       )}
 
       {editingPlan && (
-        <ModalContainer onClick={() => setEditingPlan(null)}>
+        <ModalOverlay onClick={() => setEditingPlan(null)}>
           <ModalUpdatePlan
             isOpen={Boolean(editingPlan)}
             plan={editingPlan}
             onClose={() => setEditingPlan(null)}
           />
-        </ModalContainer>
+        </ModalOverlay>
       )}
 
       <ContentContainer>
         <UpContainer>
           <Title>
-            <h2>Gerenciar Planos</h2>
-            <p>Crei, edite e organize os planos disponíveis para os alunos.</p>
+            <h1>Gerenciar Planos</h1>
+            <p>Crie, edite e organize os planos disponíveis para os alunos.</p>
           </Title>
 
-          <ButtonModalPlan onClick={() => setModalNewPlan(true)}>
+          <ButtonModalPlan type="button" onClick={() => setModalNewPlan(true)}>
             <span>+</span> Novo Plano
           </ButtonModalPlan>
         </UpContainer>
