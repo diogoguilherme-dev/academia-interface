@@ -1,36 +1,31 @@
-import { useEffect, useState } from 'react';
 import { faPenToSquare, faTrashCan } from '@fortawesome/free-regular-svg-icons';
-
+import { endDateFormatter } from '../../../../utils/endDateFormatter';
+import { useEnrollments } from '../../../../hooks/useEnrollments';
+import { ModalUpdateEnrollment } from '../ModalUpdateEnrollment';
+import { formatterCpf } from '../../../../utils/formatterCpf';
 import {
-  ContainerButtons,
-  DeleteButton,
-  LinkEnrollment,
-  ContainerTableEnrollments,
   Container,
-  ModalContainer,
+  ModalOverlay,
   ContentContainer,
   UpContainer,
   Find,
-  HeaderRow,
-  TitleHeader,
-  DataRow,
-  ContainerCkeckbox,
+  ContainerButtons,
+  LinkEnrollment,
+  DeleteButton,
+  TableWrapper,
+  EnrollmentsTable,
+  StudentCell,
   Checkbox,
-  Cell,
-  StudantName,
-  Status,
+  StudentName,
+  StatusBadge,
   ContainerActions,
   ActionButton,
   PenToSquareIcon,
   TrashCanIcon,
   ContainerInformation,
 } from './styles';
-import { endDateFormatter } from '../../../../utils/endDateFormatter';
-import { useEnrollments } from '../../../../hooks/useEnrollments';
-import { ModalUpdateEnrollment } from '../ModalUpdateEnrollment';
-import { formatterCpf } from '../../../../utils/formatterCpf';
 
-export function EnrollmentsCard({ onlyActive, onSuccess, onEdit }) {
+export function EnrollmentsCard({ onlyActive, onSuccess }) {
   const {
     enrollments,
     search,
@@ -43,125 +38,135 @@ export function EnrollmentsCard({ onlyActive, onSuccess, onEdit }) {
     handleDeleteUser,
   } = useEnrollments({ onlyActive });
 
-  const [titles, setTitle] = useState();
-
-  useEffect(() => {
-    const loadTitle = () => {
-      const titles = [
-        'Aluno',
-        'CPF',
-        'Email',
-        'Plano',
-        'Data de Cadastro',
-        'Status',
-        'Ações',
-      ];
-      setTitle(titles);
-    };
-    loadTitle();
-  }, []);
-
   return (
     <Container>
       {editingEnrollment && (
-        <ModalContainer onClick={() => setEditingEnrollment(null)}>
+        <ModalOverlay onClick={() => setEditingEnrollment(null)}>
           <ModalUpdateEnrollment
             isOpen={Boolean(editingEnrollment)}
             enrollment={editingEnrollment}
             onClose={() => setEditingEnrollment(null)}
             onSuccess={onSuccess}
           />
-        </ModalContainer>
+        </ModalOverlay>
       )}
+
       <ContentContainer>
         <UpContainer>
           <Find>
             <input
-              type="text"
+              type="search"
+              aria-label="Buscar aluno ou CPF"
               placeholder="Buscar Aluno ou CPF..."
               value={search}
               onChange={(e) => setSearch(e.target.value)}
             />
           </Find>
+
           <ContainerButtons>
             <LinkEnrollment to="/cadastro">
               <span>+</span> Nova Matrícula
             </LinkEnrollment>
+
             {selectedIds?.length > 0 && (
               <DeleteButton type="button" onClick={handleBulkDelete}>
-                Excluir usuários ({selectedIds.length})
+                Excluir ({selectedIds.length})
               </DeleteButton>
             )}
           </ContainerButtons>
         </UpContainer>
 
-        <ContainerTableEnrollments>
-          <HeaderRow>
-            {titles &&
-              titles.map((title, index) => (
-                <TitleHeader key={index}>
-                  <p>{title}</p>
-                </TitleHeader>
-              ))}
-          </HeaderRow>
+        <TableWrapper>
+          <EnrollmentsTable>
+            <thead>
+              <tr>
+                <th scope="col">Aluno</th>
+                <th scope="col">CPF</th>
+                <th scope="col">Email</th>
+                <th scope="col">Plano</th>
+                <th scope="col">Vencimento</th>
+                <th scope="col">Status</th>
+                <th scope="col">Ações</th>
+              </tr>
+            </thead>
 
-          {enrollments?.map((enrollment) => (
-            <DataRow key={enrollment.id}>
-              <Cell>
-                <ContainerCkeckbox>
-                  <Checkbox
-                    checked={Boolean(
-                      selectedIds?.includes(enrollment.user?.id),
-                    )}
-                    onChange={() => handleToggleSelect(enrollment.user?.id)}
-                  />
-                </ContainerCkeckbox>
-                <StudantName title={enrollment.user?.name}>
-                  {enrollment.user?.name}
-                </StudantName>
-              </Cell>
-              <Cell>
-                <p>{formatterCpf(enrollment.user?.cpf)}</p>
-              </Cell>
-              <Cell>
-                <p>{enrollment.user?.email}</p>
-              </Cell>
-              <Cell>
-                <p>{enrollment.plan?.name}</p>
-              </Cell>
-              <Cell>
-                <p>{endDateFormatter(enrollment.end_date)}</p>
-              </Cell>
-              <Cell>
-                <Status $status={enrollment.active}>
-                  <p>{enrollment.active ? 'Ativo' : 'Inativo'}</p>
-                </Status>
-              </Cell>
-              <Cell>
-                <ContainerActions>
-                  <ActionButton
-                    className="edit"
-                    title="Editar aluno"
-                    onClick={() => setEditingEnrollment(enrollment)}
-                  >
-                    <PenToSquareIcon icon={faPenToSquare} />
-                  </ActionButton>
-                  <ActionButton
-                    className="delete"
-                    title="Excluir aluno"
-                    onClick={() => handleDeleteUser(enrollment.user?.id)}
-                  >
-                    <TrashCanIcon icon={faTrashCan} />
-                  </ActionButton>
-                </ContainerActions>
-              </Cell>
-            </DataRow>
-          ))}
+            <tbody>
+              {enrollments?.map((enrollment) => {
+                const studentName = enrollment.user?.name || 'Sem nome';
 
-          <ContainerInformation>
-            <p>Exibindo {enrollments?.length || 0} alunos</p>
-          </ContainerInformation>
-        </ContainerTableEnrollments>
+                return (
+                  <tr key={enrollment.id}>
+                    <td data-label="Aluno">
+                      <StudentCell>
+                        <Checkbox
+                          aria-label={`Selecionar ${studentName}`}
+                          checked={Boolean(
+                            selectedIds?.includes(enrollment.user?.id),
+                          )}
+                          onChange={() =>
+                            handleToggleSelect(enrollment.user?.id)
+                          }
+                        />
+                        <StudentName title={studentName}>
+                          {studentName}
+                        </StudentName>
+                      </StudentCell>
+                    </td>
+
+                    <td data-label="CPF">
+                      {formatterCpf(enrollment.user?.cpf)}
+                    </td>
+
+                    <td data-label="Email" className="email-cell">
+                      {enrollment.user?.email}
+                    </td>
+
+                    <td data-label="Plano" className="plan-cell">
+                      {enrollment.plan?.name}
+                    </td>
+
+                    <td data-label="Vencimento">
+                      {endDateFormatter(enrollment.end_date)}
+                    </td>
+
+                    <td data-label="Status">
+                      <StatusBadge $status={enrollment.active}>
+                        {enrollment.active ? 'Ativo' : 'Inativo'}
+                      </StatusBadge>
+                    </td>
+
+                    <td data-label="Ações">
+                      <ContainerActions>
+                        <ActionButton
+                          type="button"
+                          className="edit"
+                          title="Editar aluno"
+                          aria-label={`Editar ${studentName}`}
+                          onClick={() => setEditingEnrollment(enrollment)}
+                        >
+                          <PenToSquareIcon icon={faPenToSquare} />
+                        </ActionButton>
+                        <ActionButton
+                          type="button"
+                          className="delete"
+                          title="Excluir aluno"
+                          aria-label={`Excluir ${studentName}`}
+                          onClick={() => handleDeleteUser(enrollment.user?.id)}
+                        >
+                          <TrashCanIcon icon={faTrashCan} />
+                        </ActionButton>
+                      </ContainerActions>
+                    </td>
+                  </tr>
+                );
+              })}
+            </tbody>
+          </EnrollmentsTable>
+        </TableWrapper>
+
+        <ContainerInformation>
+          <p>Exibindo {enrollments?.length || 0} alunos</p>
+        </ContainerInformation>
       </ContentContainer>
     </Container>
   );

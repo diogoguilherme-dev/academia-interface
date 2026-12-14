@@ -1,29 +1,25 @@
+import { useState } from 'react';
 import { faCalendar, faClock } from '@fortawesome/free-regular-svg-icons';
+import { toast } from 'react-toastify';
+import { api } from '../../../../services/api';
 import {
-  ContentContainer,
+  ModalCard,
   Title,
-  ContainerButton,
-  ContainerCloseHour,
-  ContainerDate,
-  InputDate,
+  FieldGroup,
   ContainerInputDate,
   CalendarIcon,
-  ContainerDescription,
-  ContainerHour,
-  ContainerOpenHour,
-  ContainerSaveButton,
-  InputCloseHour,
+  InputDate,
   InputDescription,
-  InputOpenHour,
+  ContainerButton,
   ContainerToggleSwitch,
   ToggleSwitch,
+  ContainerHour,
+  HourColumn,
+  ContainerClockIcon,
   ClockIcon,
-  ContainerClockIconOpen,
-  ContainerClockIconClose,
+  InputHour,
+  ContainerSaveButton,
 } from './styles';
-import { useState } from 'react';
-import { api } from '../../../../services/api';
-import { toast } from 'react-toastify';
 
 export function ContentModalDate({ onClose }) {
   const [date, setDate] = useState('');
@@ -31,16 +27,19 @@ export function ContentModalDate({ onClose }) {
   const [closeTime, setCloseTime] = useState('');
   const [description, setDescription] = useState('');
   const [isClosed, setIsClosed] = useState(false);
+  const [isSubmitting, setIsSubmitting] = useState(false);
 
   const today = new Date().toISOString().split('T')[0];
-
   const dateNextYear = new Date();
   dateNextYear.setFullYear(dateNextYear.getFullYear() + 1);
   const max = dateNextYear.toISOString().split('T')[0];
 
-  const handleSave = async () => {
-    if (!isClosed && (!date || !openTime || !closeTime)) {
-      toast.warn('Por favor, preencha todos os campos que estão faltando.');
+  const handleSave = async (event) => {
+    event.preventDefault();
+    if (isSubmitting) return;
+
+    if (!date || (!isClosed && (!openTime || !closeTime))) {
+      toast.warn('Por favor, preencha todos os campos obrigatórios.');
       return;
     }
 
@@ -52,6 +51,7 @@ export function ContentModalDate({ onClose }) {
     }
 
     try {
+      setIsSubmitting(true);
       await api.post('/special_hours', {
         date,
         description,
@@ -59,32 +59,43 @@ export function ContentModalDate({ onClose }) {
         open_time: isClosed ? null : openTime,
         close_time: isClosed ? null : closeTime,
       });
-
       toast.success('Horário especial cadastrado com sucesso!');
       onClose();
-    } catch (error) {
+    } catch {
       toast.error('Falha no sistema. Tente novamente!');
+    } finally {
+      setIsSubmitting(false);
     }
   };
 
   return (
-    <ContentContainer onClick={(e) => e.stopPropagation()}>
+    <ModalCard
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="special-hours-modal-title"
+      onSubmit={handleSave}
+      onClick={(e) => e.stopPropagation()}
+    >
       <Title>
-        <h3>Configurar Horário Especial</h3>
+        <h2 id="special-hours-modal-title">Configurar Horário Especial</h2>
         <button
+          type="button"
+          aria-label="Fechar modal"
           onClick={(e) => {
             e.stopPropagation();
             onClose();
           }}
         >
-          x
+          ×
         </button>
       </Title>
-      <ContainerDate>
-        <p>Selecione a Data</p>
+
+      <FieldGroup>
+        <label htmlFor="special-date">Selecione a Data</label>
         <ContainerInputDate>
-          <CalendarIcon icon={faCalendar} />
+          <CalendarIcon icon={faCalendar} aria-hidden="true" />
           <InputDate
+            id="special-date"
             type="date"
             min={today}
             max={max}
@@ -92,63 +103,70 @@ export function ContentModalDate({ onClose }) {
             onChange={(e) => setDate(e.target.value)}
           />
         </ContainerInputDate>
-      </ContainerDate>
-      <ContainerDescription>
-        <p>Motivo / Descrição</p>
+      </FieldGroup>
+
+      <FieldGroup>
+        <label htmlFor="special-description">Motivo / Descrição</label>
         <InputDescription
+          id="special-description"
           type="text"
           placeholder="Feriado - Proclamação da República"
           value={description}
           onChange={(e) => setDescription(e.target.value)}
         />
-      </ContainerDescription>
+      </FieldGroup>
+
       <ContainerButton>
         <ContainerToggleSwitch>
           <ToggleSwitch
+            id="special-closed"
             type="checkbox"
             checked={isClosed}
             onChange={(e) => setIsClosed(e.target.checked)}
           />
-          <span className="slider"></span>
+          <span className="slider" />
         </ContainerToggleSwitch>
-        <p>Fechado o dia todo?</p>
+        <label htmlFor="special-closed">Fechado o dia todo?</label>
       </ContainerButton>
+
       <ContainerHour>
-        <ContainerOpenHour className="container-hours">
-          <p>Horário de Abertura</p>
-          <ContainerClockIconOpen>
-            <ClockIcon icon={faClock} />
-            <InputOpenHour
-              className="input-hours"
-              placeholder="08:00"
+        <HourColumn>
+          <label htmlFor="special-open-time">Horário de Abertura</label>
+          <ContainerClockIcon>
+            <ClockIcon icon={faClock} aria-hidden="true" />
+            <InputHour
+              id="special-open-time"
               type="time"
               value={openTime}
               onChange={(e) => setOpenTime(e.target.value)}
               disabled={isClosed}
             />
-          </ContainerClockIconOpen>
-        </ContainerOpenHour>
-        <ContainerCloseHour className="container-hours">
-          <p>Horário de Fechamento</p>
-          <ContainerClockIconClose>
-            <ClockIcon icon={faClock} />
-            <InputCloseHour
-              className="input-hours"
-              placeholder="14:00"
+          </ContainerClockIcon>
+        </HourColumn>
+
+        <HourColumn>
+          <label htmlFor="special-close-time">Horário de Fechamento</label>
+          <ContainerClockIcon>
+            <ClockIcon icon={faClock} aria-hidden="true" />
+            <InputHour
+              id="special-close-time"
               type="time"
               value={closeTime}
               onChange={(e) => setCloseTime(e.target.value)}
               disabled={isClosed}
             />
-          </ContainerClockIconClose>
-        </ContainerCloseHour>
+          </ContainerClockIcon>
+        </HourColumn>
       </ContainerHour>
+
       <ContainerSaveButton>
-        <button className="cancel-button">Cancelar</button>
-        <button className="save-button" onClick={handleSave}>
-          Salvar Horário
+        <button type="button" className="cancel-button" onClick={onClose}>
+          Cancelar
+        </button>
+        <button type="submit" className="save-button" disabled={isSubmitting}>
+          {isSubmitting ? 'Salvando...' : 'Salvar Horário'}
         </button>
       </ContainerSaveButton>
-    </ContentContainer>
+    </ModalCard>
   );
 }

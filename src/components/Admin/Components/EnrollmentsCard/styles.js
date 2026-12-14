@@ -1,89 +1,107 @@
 import styled from 'styled-components';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { Link } from 'react-router-dom';
+import { device } from '../../../../styles/breakpoints';
 
 export const Container = styled.div`
   width: 100%;
-  height: 100%;
 `;
 
-export const ModalContainer = styled.div`
-  width: 100%;
-  height: 100vh;
+export const ModalOverlay = styled.div`
+  position: fixed;
+  inset: 0;
+  padding: 20px;
   display: flex;
-  flex-direction: column;
   justify-content: center;
   align-items: center;
-
-  position: absolute;
-  background-color: rgba(25, 25, 25, 0.6);
-  height: 100%;
-  width: 100%;
-  z-index: 3;
-  top: 0;
-  left: 0;
+  background-color: var(--overlay-backdrop-color);
+  z-index: 40;
 `;
 
 export const ContentContainer = styled.div`
   width: 100%;
-  height: 100%;
   display: flex;
   flex-direction: column;
-  justify-content: space-between;
+  gap: 20px;
 `;
 
 export const UpContainer = styled.div`
   width: 100%;
   display: flex;
   justify-content: space-between;
+  align-items: center;
+  gap: 16px;
+  flex-wrap: wrap;
+
+  @media ${device.tablet} {
+    flex-direction: column;
+    align-items: stretch;
+  }
 `;
 
 export const Find = styled.div`
-  width: 380px;
-  height: 45px;
+  width: 100%;
+  max-width: 380px;
+  height: 44px;
 
   input {
     width: 100%;
     height: 100%;
     border-radius: 10px;
-    padding: 12px;
-
-    font-size: 0.9rem;
-    font-weight: 400;
-    background-color: var(--background-cards-color);
+    padding: 0 14px;
+    font-size: 0.95rem;
+    background-color: var(--background-color);
     border: 2px solid var(--border-cards-color);
+    transition: border-color 0.2s ease;
+
+    &::placeholder {
+      color: var(--tertiary-text-color);
+    }
+
+    &:focus {
+      border-color: var(--secondary-color);
+    }
+  }
+
+  @media ${device.tablet} {
+    max-width: 100%;
   }
 `;
 
 export const ContainerButtons = styled.div`
   display: flex;
   align-items: center;
-  gap: 20px;
+  gap: 12px;
+  flex-wrap: wrap;
+
+  @media ${device.mobile} {
+    flex-direction: column;
+    width: 100%;
+
+    a,
+    button {
+      width: 100%;
+    }
+  }
 `;
 
 export const DeleteButton = styled.button`
-  display: flex;
+  display: inline-flex;
   align-items: center;
   justify-content: center;
   background-color: var(--pointIcon-full-button-color);
-  width: 150px;
-  height: 45px;
-  border-radius: 16px;
+  min-width: 145px;
+  height: 44px;
+  padding: 0 16px;
+  border-radius: 14px;
   border: var(--border-full-button-color);
-  text-decoration: none;
-
   color: var(--primary-text-color);
   font-weight: 700;
-  font-size: 15px;
-
-  span {
-    color: var(--secondary-text-color);
-    margin-right: 3px;
-  }
+  font-size: 0.95rem;
+  transition: all 0.2s ease;
 
   &:hover {
     background-color: var(--hover-inactive-button-background-color);
-    border: var(--border-full-button-color);
   }
 
   &:active {
@@ -92,23 +110,24 @@ export const DeleteButton = styled.button`
 `;
 
 export const LinkEnrollment = styled(Link)`
-  display: flex;
+  display: inline-flex;
   align-items: center;
   justify-content: center;
+  gap: 6px;
   background-color: var(--secondary-color);
-  width: 150px;
-  height: 45px;
-  border-radius: 16px;
-  border: none;
-  text-decoration: none;
-
+  min-width: 165px;
+  height: 44px;
+  padding: 0 18px;
+  border-radius: 14px;
+  border: 2px solid transparent;
   color: var(--secondary-text-color);
   font-weight: 700;
-  font-size: 15px;
+  font-size: 0.95rem;
+  transition: all 0.2s ease;
 
   span {
     color: var(--secondary-text-color);
-    margin-right: 3px;
+    font-size: 1.1rem;
   }
 
   &:hover {
@@ -121,61 +140,104 @@ export const LinkEnrollment = styled(Link)`
   }
 `;
 
-export const ContainerTableEnrollments = styled.div`
-  margin-top: 20px;
-`;
-
-export const HeaderRow = styled.div`
-  display: grid;
-  grid-template-columns: 19% 17% 20% 12% 13% 10% 12%;
-  position: relative;
-  height: 25px;
-
-  p {
-    color: var(--tertiary-text-color);
-  }
-
-  &::after {
-    content: '';
-    background-color: var(--tertiary-text-color);
-    opacity: 0.6;
-    width: 100%;
-    height: 1px;
-    position: absolute;
-    bottom: 0;
-    left: 0;
-  }
-`;
-
-export const TitleHeader = styled.div``;
-
-export const DataRow = styled.div`
+export const TableWrapper = styled.div`
   width: 100%;
-  height: 52px;
-  display: grid;
-  grid-template-columns: 19% 17% 20% 12% 13% 10% 12%;
-  position: relative;
+  overflow-x: auto;
+`;
 
-  p {
-    font-size: 17px;
-    font-weight: 500;
+export const EnrollmentsTable = styled.table`
+  width: 100%;
+  border-collapse: collapse;
+  text-align: left;
+
+  thead th {
+    padding: 12px 10px;
+    font-size: 0.85rem;
+    font-weight: 600;
+    color: var(--tertiary-text-color);
+    border-bottom: 1px solid var(--border-cards-color);
+    white-space: nowrap;
   }
 
-  &::after {
-    content: '';
-    background-color: var(--tertiary-text-color);
-    opacity: 0.6;
-    width: 100%;
-    height: 1px;
-    position: absolute;
-    bottom: 0;
-    left: 0;
+  tbody tr {
+    border-bottom: 1px solid var(--border-cards-color);
+    transition: background-color 0.15s ease;
+
+    &:hover {
+      background-color: rgba(255, 255, 255, 0.02);
+    }
+  }
+
+  tbody td {
+    padding: 14px 10px;
+    font-size: 0.95rem;
+    font-weight: 500;
+    color: var(--primary-text-color);
+    vertical-align: middle;
+  }
+
+  .plan-cell {
+    text-transform: capitalize;
+  }
+
+  .email-cell {
+    max-width: 210px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  @media ${device.tablet} {
+    thead {
+      display: none;
+    }
+
+    tbody {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    tbody tr {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      padding: 16px;
+      border-radius: 14px;
+      background-color: var(--background-color);
+      border: 1px solid var(--border-cards-color);
+    }
+
+    tbody td {
+      padding: 0;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      font-size: 0.9rem;
+
+      &::before {
+        content: attr(data-label);
+        font-size: 0.8rem;
+        font-weight: 600;
+        color: var(--tertiary-text-color);
+        flex-shrink: 0;
+      }
+    }
+
+    .email-cell {
+      max-width: 100%;
+      white-space: normal;
+      word-break: break-all;
+      text-align: right;
+    }
   }
 `;
 
-export const ContainerCkeckbox = styled.div`
-  width: 25px;
-  margin-right: 10px;
+export const StudentCell = styled.div`
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
 `;
 
 export const Checkbox = styled.input.attrs({ type: 'checkbox' })`
@@ -184,7 +246,7 @@ export const Checkbox = styled.input.attrs({ type: 'checkbox' })`
   width: 18px;
   height: 18px;
   min-width: 18px;
-  border: 1.5px solid var(--border-cards-color);
+  border: 1.5px solid var(--border-hover-unselected-color);
   border-radius: 4px;
   background-color: var(--background-color);
   cursor: pointer;
@@ -204,107 +266,82 @@ export const Checkbox = styled.input.attrs({ type: 'checkbox' })`
 
   &:checked::after {
     content: '✓';
-    color: var(--background-color);
-    font-size: 13px;
+    color: var(--secondary-text-color);
+    font-size: 12px;
     font-weight: 800;
   }
 `;
 
-export const Cell = styled.div`
-  display: flex;
-
-  align-items: center;
-
-  .button-radial {
-    width: 20px;
-    height: 20px;
-    margin-right: 10px;
-  }
-`;
-
-export const StudantName = styled.div`
-  display: block;
+export const StudentName = styled.span`
   max-width: 180px;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
-  color: #fff;
-  font-weight: 500;
-`;
+  color: var(--primary-text-color);
+  font-weight: 600;
 
-export const Status = styled.div`
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  height: 25px;
-  width: 60px;
-  background-color: ${(props) => (props.$status ? 'var(--active-enrollment-color)' : 'var(--hover-inactive-button-background-color)')};
-  border-radius: 7px;
-
-  p {
+  @media ${device.tablet} {
+    max-width: 200px;
   }
 `;
 
-export const ContainerActions = styled.div`
-  display: flex;
+export const StatusBadge = styled.span`
+  display: inline-flex;
   align-items: center;
-  gap: 8px;
+  justify-content: center;
+  padding: 4px 10px;
+  border-radius: 8px;
+  font-size: 0.8rem;
+  font-weight: 700;
+  background-color: ${(props) =>
+    props.$status
+      ? 'var(--active-enrollment-color)'
+      : 'var(--hover-inactive-button-background-color)'};
+  color: var(--primary-text-color);
+`;
+
+export const ContainerActions = styled.div`
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
 `;
 
 export const ActionButton = styled.button`
   background: transparent;
   border: none;
-  border-radius: 6px;
-  width: 50px;
-  height: 32px;
-  display: flex;
+  border-radius: 8px;
+  width: 36px;
+  height: 34px;
+  display: inline-flex;
   align-items: center;
   justify-content: center;
-  color: #a1a1aa;
-  cursor: pointer;
+  color: var(--tertiary-text-color);
   transition: all 0.2s ease;
 
   svg {
-    font-size: 14px;
+    font-size: 0.95rem;
   }
 
   &.edit:hover {
-    background-color: rgba(200, 245, 30, 0.1);
-
-    &:hover {
-      path {
-        color: #c8f51e;
-      }
-    }
+    background-color: var(--rgba-secondary-color);
+    color: var(--secondary-color);
   }
 
   &.delete:hover {
-    background-color: rgba(239, 68, 68, 0.1);
-
-    path {
-      color: var(--alert-color);
-    }
+    background-color: var(--inactive-buttons-background-color);
+    color: var(--alert-color);
   }
 `;
 
-export const PenToSquareIcon = styled(FontAwesomeIcon)`
-  path {
-    color: var(--tertiary-text-color);
-  }
-`;
+export const PenToSquareIcon = styled(FontAwesomeIcon)``;
 
-export const TrashCanIcon = styled(FontAwesomeIcon)`
-  path {
-    color: var(--tertiary-text-color);
-  }
-`;
+export const TrashCanIcon = styled(FontAwesomeIcon)``;
 
 export const ContainerInformation = styled.div`
-  height: 50px;
-  display: flex;
-  align-items: center;
+  padding-top: 4px;
 
   p {
+    font-size: 0.9rem;
     color: var(--tertiary-text-color);
   }
 `;

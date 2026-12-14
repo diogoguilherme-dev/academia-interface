@@ -1,35 +1,22 @@
 import { useEffect, useState } from 'react';
 import { api } from '../../../../services/api';
-import {
-  Container,
-  ContainerActiveStudents,
-  ContainerExpiredRegistrations,
-  ContainerMonthlyRevenue,
-} from './styles';
 import { valueFormatter } from '../../../../utils/valueFormatter';
 import { porcentCalc } from '../../../../utils/porcentCalc';
+import { Container, StatCard } from './styles';
 
 export function EnrollmentsInformation() {
-  const [activeEnrollments, setActiveEnrollments] = useState();
-  const [inactiveEnrollments, setInactiveEnrollments] = useState();
-  const [totalValueEnrollments, setTotalValueEnrollments] = useState();
-  const [totalGrowth, setTotalGrowth] = useState();
+  const [activeEnrollments, setActiveEnrollments] = useState(0);
+  const [inactiveEnrollments, setInactiveEnrollments] = useState(0);
+  const [totalValueEnrollments, setTotalValueEnrollments] = useState(0);
+  const [totalGrowth, setTotalGrowth] = useState(0);
 
   useEffect(() => {
     const loadDashboard = async () => {
       const { data } = await api.get('/dashboard');
-
-      const activeStudents = data.activeStudents.total;
-      setActiveEnrollments(activeStudents);
-
-      const inactiveStudents = data.expired.total;
-      setInactiveEnrollments(inactiveStudents);
-
-      const totalValue = data.revenue.total;
-      setTotalValueEnrollments(totalValue);
-
-      const totalGrowthValue = data.revenue.growth;
-      setTotalGrowth(totalGrowthValue);
+      setActiveEnrollments(data?.activeStudents?.total ?? 0);
+      setInactiveEnrollments(data?.expired?.total ?? 0);
+      setTotalValueEnrollments(data?.revenue?.total ?? 0);
+      setTotalGrowth(data?.revenue?.growth ?? 0);
     };
 
     loadDashboard();
@@ -37,24 +24,25 @@ export function EnrollmentsInformation() {
 
   return (
     <Container>
-      <ContainerActiveStudents className="Cards-up-Container">
-        <h3 className="title-up-container">Alunos Ativos</h3>
-        <p className="paragraph-up-container">{activeEnrollments}</p>
-        <p className="down-paragraph-up-container">
+      <StatCard>
+        <h2>Alunos Ativos</h2>
+        <p className="stat-value">{activeEnrollments}</p>
+        <p className="stat-subtitle">
           <span>{porcentCalc(totalGrowth)}</span> este mês
         </p>
-      </ContainerActiveStudents>
-      <ContainerMonthlyRevenue className="Cards-up-Container">
-        <h3 className="title-up-container">Faturamento Mensal</h3>
-        <p className="paragraph-up-container">
-          {valueFormatter(totalValueEnrollments)}
-        </p>
-        <p className="down-paragraph-up-container">estimado</p>
-      </ContainerMonthlyRevenue>
-      <ContainerExpiredRegistrations className="Cards-up-Container">
-        <h3 className="title-up-container">Matrículas Vencidas</h3>
-        <p className="paragraph-up-container">{inactiveEnrollments}</p>
-      </ContainerExpiredRegistrations>
+      </StatCard>
+
+      <StatCard>
+        <h2>Faturamento Mensal</h2>
+        <p className="stat-value">{valueFormatter(totalValueEnrollments)}</p>
+        <p className="stat-subtitle">estimado</p>
+      </StatCard>
+
+      <StatCard>
+        <h2>Matrículas Vencidas</h2>
+        <p className="stat-value">{inactiveEnrollments}</p>
+        <p className="stat-subtitle">aguardando renovação</p>
+      </StatCard>
     </Container>
   );
 }

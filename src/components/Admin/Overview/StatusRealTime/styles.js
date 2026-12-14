@@ -1,212 +1,219 @@
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import styled from 'styled-components';
+import { device } from '../../../../styles/breakpoints';
 
-export const Container = styled.main`
-  max-width: 100%;
-  height: 100%;
-  display: flex;
-  justify-content: center;
+export const Container = styled.div`
+  width: 100%;
   background-color: var(--background-cards-color);
   border: 2px solid var(--border-cards-color);
-  border-radius: 20px;
-  padding: 20px;
+  border-radius: 18px;
+  padding: 24px;
+
+  @media ${device.mobile} {
+    padding: 18px;
+  }
 `;
 
-export const ContentContainer = styled.main`
-  max-width: 1390px;
-  height: 100%;
-  display: flex;
-  justify-content: center;
+export const ContentContainer = styled.div`
+  width: 100%;
+  display: grid;
+  grid-template-columns: 1fr 1.6fr 1fr;
   align-items: center;
-  gap: 50px;
+  gap: 28px;
 
-  .title {
-    font-size: 1.3rem;
+  @media ${device.desktop} {
+    grid-template-columns: 1fr;
+    gap: 24px;
+  }
+`;
+
+export const LeftContainer = styled.div`
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+
+  .section-title {
+    font-size: 1.25rem;
     font-weight: 700;
   }
 
-  .paragraph {
-    font-size: 1.1rem;
-    text-align: center;
-    font-weight: 400;
+  .section-description {
+    font-size: 0.95rem;
+    line-height: 1.45;
     color: var(--tertiary-text-color);
-
-    span {
-      font-weight: 700;
-    }
   }
 `;
 
-export const LeftContainer = styled.section`
-  width: 600px;
-  height: 100%;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 10px;
-`;
-
-export const MiddleContainer = styled.section`
+export const MiddleContainer = styled.div`
   width: 100%;
-  height: 100%;
+  padding: 0 24px;
+  border-left: 1px solid var(--border-cards-color);
+  border-right: 1px solid var(--border-cards-color);
   display: flex;
   flex-direction: column;
   align-items: center;
-  position: relative;
+  gap: 16px;
 
-  h3 {
+  .middle-title {
+    font-size: 1.1rem;
+    font-weight: 700;
     text-align: center;
   }
 
-  &::after {
-    content: '';
-    background-color: var(--tertiary-text-color);
-    opacity: 0.6;
-    height: 100%;
-    width: 2px;
-    position: absolute;
-    bottom: 0;
-    right: 0;
+  @media ${device.desktop} {
+    padding: 20px 0;
+    border-left: none;
+    border-right: none;
+    border-top: 1px solid var(--border-cards-color);
+    border-bottom: 1px solid var(--border-cards-color);
   }
 `;
 
 export const ContainerButtons = styled.div`
-  max-width: 600px;
-  height: 100%;
+  width: 100%;
   display: flex;
-  justify-content: space-between;
-  gap: 30px;
-  margin-top: 10px;
+  justify-content: center;
+  align-items: flex-start;
+  gap: 14px;
+  flex-wrap: wrap;
 `;
 
 export const AlertStatusContainer = styled.div`
-  height: 115px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
 `;
 
 export const ButtonStatus = styled.button`
-  width: 150px;
-  height: 50px;
-  border-radius: 20px;
+  min-width: 132px;
+  height: 46px;
+  padding: 0 18px;
+  border-radius: 16px;
+  font-size: 0.95rem;
   font-weight: 700;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  transition: all 0.2s ease;
 
   color: ${(props) => {
-    if (props.$status === 'vazia' && props.$color === 'green') {
+    if (
+      (props.$status === 'vazia' && props.$color === 'green') ||
+      (props.$status === 'moderada' && props.$color === 'yellow') ||
+      (props.$status === 'cheia' && props.$color === 'red')
+    ) {
       return 'var(--secondary-text-color)';
     }
-
-    if (props.$status === 'moderada' && props.$color === 'yellow') {
-      return 'var(--secondary-text-color)';
-    }
-
-    if (props.$status === 'cheia' && props.$color === 'red') {
-      return 'var(--secondary-text-color)';
-    }
-
-    return `var(--deactivated-buttons-text-color)`;
+    return 'var(--deactivated-buttons-text-color)';
   }};
 
   border: ${(props) => {
     if (props.$status === 'vazia' && props.$color === 'green') {
       return 'var(--border-empty-button-color)';
     }
-
     if (props.$status === 'moderada' && props.$color === 'yellow') {
       return 'var(--border-moderate-button-color)';
     }
-
     if (props.$status === 'cheia' && props.$color === 'red') {
       return 'var(--border-full-button-color)';
     }
-
-    return `var(--deactivated-buttons-border-color)`;
+    return 'var(--deactivated-buttons-border-color)';
   }};
 
   background-color: ${(props) => {
     if (props.$status === 'vazia' && props.$color === 'green') {
       return 'var(--background-empty-button-color)';
     }
-
     if (props.$status === 'moderada' && props.$color === 'yellow') {
       return 'var(--background-moderate-button-color)';
     }
-
     if (props.$status === 'cheia' && props.$color === 'red') {
       return 'var(--background-full-button-color)';
     }
-
-    return `var(--deactivated-buttons-border-color)`;
+    return 'var(--deactivated-buttons-background-color)';
   }};
-`;
 
-export const PointIcon = styled(FontAwesomeIcon)`
-  font-size: 15px;
-  margin-right: 5px;
+  &:hover {
+    filter: brightness(1.06);
+  }
 
-  path {
-    fill: ${(props) => {
-      if (props.$color === 'green') {
-        return 'var(--pointIcon-empty-button-color)';
-      }
-
-      if (props.$color === 'yellow') {
-        return 'var(--pointIcon-moderate-button-color)';
-      }
-
-      if (props.$color === 'red') {
-        return 'var(--pointIcon-full-button-color)';
-      }
-    }};
+  @media ${device.mobile} {
+    width: 100%;
+    min-width: 110px;
   }
 `;
 
-export const Preview = styled.div`
-  width: 130px;
-  margin-top: 10px;
-  position: relative;
+export const PointIcon = styled(FontAwesomeIcon)`
+  font-size: 0.85rem;
+  color: ${(props) => {
+    if (props.$color === 'green') return 'var(--pointIcon-empty-button-color)';
+    if (props.$color === 'yellow') {
+      return 'var(--pointIcon-moderate-button-color)';
+    }
+    return 'var(--pointIcon-full-button-color)';
+  }};
+`;
 
-  .paragraph-preview {
-    font-size: 13px;
-    text-align: center;
+export const Preview = styled.div`
+  text-align: center;
+
+  p {
+    font-size: 0.8rem;
+    line-height: 1.35;
+    color: var(--tertiary-text-color);
 
     span {
       font-weight: 700;
-      font-size: 15px;
+      font-size: 0.9rem;
+      color: var(--primary-text-color);
     }
   }
 `;
 
-export const RightContainer = styled.section`
-  width: 600px;
-  height: 100%;
+export const RightContainer = styled.div`
   display: flex;
   flex-direction: column;
   gap: 10px;
+
+  .right-title {
+    font-size: 1.15rem;
+    font-weight: 700;
+  }
 `;
 
 export const ContainerAlert = styled.div`
   display: flex;
   align-items: center;
+  justify-content: space-between;
+  gap: 16px;
 
   .paragraph-alert {
-    text-align: left;
-    font-size: 1rem;
+    font-size: 0.95rem;
+    line-height: 1.4;
+    color: var(--tertiary-text-color);
   }
 
   .alert-button {
-    width: 40px;
-    height: 40px;
+    width: 42px;
+    height: 42px;
+    flex-shrink: 0;
     border: none;
+    border-radius: 50%;
+    background: transparent;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    transition: transform 0.2s ease;
+
+    &:hover {
+      transform: scale(1.08);
+    }
   }
 `;
 
-export const EventAlert = styled.div`
-  width: 60%;
-  margin-right: 30px;
-`;
-
 export const ChevronIcon = styled(FontAwesomeIcon)`
-  width: 100%;
-  height: 100%;
-  border: none;
-  background-color: var(--background-cards-color);
+  font-size: 2rem;
+  color: var(--secondary-color);
 `;

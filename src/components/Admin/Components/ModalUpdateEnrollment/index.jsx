@@ -1,33 +1,30 @@
+import { useEffect, useState } from 'react';
 import { toast } from 'react-toastify';
 import { useEnrollmentContext } from '../../../../hooks/EnrollmentContext';
 import { usePlans } from '../../../../hooks/PlanContext';
+import { valueFormatter } from '../../../../utils/valueFormatter';
 import {
-  Container,
+  ModalForm,
   Title,
-  ContainerInput,
-  ContentContainerInputs,
+  FieldGroup,
   Inputs,
-  ContainerSaveButton,
+  ContainerPlans,
   PlansGrid,
   PlanOptionCard,
   PlanInfo,
   CardPlanHeader,
   PlanChangeNotice,
-  ContainerPlans,
+  ContainerSaveButton,
 } from './styles';
-import { useEffect, useState } from 'react';
-import { valueFormatter } from '../../../../utils/valueFormatter';
 
 export function ModalUpdateEnrollment({ isOpen, onClose, enrollment }) {
   const { updateEnrollment, updateStudentUser } = useEnrollmentContext();
   const { plans, fetchPlans } = usePlans();
 
   const currentPlanId = enrollment?.plan?.id || enrollment?.plan_id || '';
-
-  const [name, setName] = useState(enrollment.user?.name, '');
-  const [email, setEmail] = useState(enrollment.user?.email, '');
-  //const [password, setPassword] = useState('');
-  const [selectedPlanId, setSelectedPlanId] = useState('');
+  const [name, setName] = useState(enrollment?.user?.name || '');
+  const [email, setEmail] = useState(enrollment?.user?.email || '');
+  const [selectedPlanId, setSelectedPlanId] = useState(currentPlanId);
   const [isSubmitting, setIsSubmitting] = useState(false);
 
   useEffect(() => {
@@ -60,7 +57,6 @@ export function ModalUpdateEnrollment({ isOpen, onClose, enrollment }) {
     ) {
       return 'upgrade';
     }
-
     return 'downgrade';
   }
 
@@ -70,7 +66,6 @@ export function ModalUpdateEnrollment({ isOpen, onClose, enrollment }) {
 
     const trimmedName = name.trim();
     const trimmedEmail = email.trim();
-
     const hasUserChanged =
       trimmedName !== (enrollment.user?.name || '') ||
       trimmedEmail !== (enrollment.user?.email || '');
@@ -82,7 +77,6 @@ export function ModalUpdateEnrollment({ isOpen, onClose, enrollment }) {
 
     try {
       setIsSubmitting(true);
-
       if (hasUserChanged) {
         const userId = enrollment.user?.id || enrollment.user_id;
         const userOk = await updateStudentUser(userId, {
@@ -96,12 +90,10 @@ export function ModalUpdateEnrollment({ isOpen, onClose, enrollment }) {
         const enrollmentOk = await updateEnrollment(enrollment.id, {
           plan_id: selectedPlanId,
         });
-
         if (!enrollmentOk) return;
       } else if (hasUserChanged) {
         toast.success('Dados do aluno atualizados com sucesso!');
       }
-
       onClose();
     } finally {
       setIsSubmitting(false);
@@ -109,47 +101,52 @@ export function ModalUpdateEnrollment({ isOpen, onClose, enrollment }) {
   };
 
   return (
-    <Container
-      as="form"
+    <ModalForm
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="update-enrollment-title"
       onClick={(e) => e.stopPropagation()}
       onSubmit={handleSubmit}
     >
       <Title>
-        <h3>Atualizar Usuário ( {enrollment.user?.name} )</h3>
+        <h2 id="update-enrollment-title">
+          Atualizar Usuário ({enrollment.user?.name})
+        </h2>
         <button
+          type="button"
+          aria-label="Fechar modal"
           onClick={(e) => {
             e.stopPropagation();
             onClose();
           }}
         >
-          x
+          ×
         </button>
       </Title>
-      <ContainerInput>
-        <p>Nome do Aluno </p>
-        <ContentContainerInputs>
-          <Inputs
-            type="text"
-            value={name}
-            onChange={(e) => setName(e.target.value)}
-          />
-        </ContentContainerInputs>
-      </ContainerInput>
 
-      <ContainerInput>
-        <p>Email do Aluno </p>
-        <ContentContainerInputs>
-          <Inputs
-            type="text"
-            value={email}
-            onChange={(e) => setEmail(e.target.value)}
-          />
-        </ContentContainerInputs>
-      </ContainerInput>
+      <FieldGroup>
+        <label htmlFor="edit-student-name">Nome do Aluno</label>
+        <Inputs
+          id="edit-student-name"
+          type="text"
+          value={name}
+          onChange={(e) => setName(e.target.value)}
+        />
+      </FieldGroup>
+
+      <FieldGroup>
+        <label htmlFor="edit-student-email">Email do Aluno</label>
+        <Inputs
+          id="edit-student-email"
+          type="email"
+          value={email}
+          onChange={(e) => setEmail(e.target.value)}
+        />
+      </FieldGroup>
 
       <ContainerPlans>
-        <p>Plano do Aluno </p>
-        <PlansGrid>
+        <span className="plans-label">Plano do Aluno</span>
+        <PlansGrid role="radiogroup" aria-label="Plano do Aluno">
           {plans.map((plan) => {
             const isCurrent = plan.id === currentPlanId;
             const isSelected = plan.id === selectedPlanId;
@@ -159,6 +156,8 @@ export function ModalUpdateEnrollment({ isOpen, onClose, enrollment }) {
               <PlanOptionCard
                 key={plan.id}
                 type="button"
+                role="radio"
+                aria-checked={isSelected}
                 $isSelected={isSelected}
                 onClick={() => setSelectedPlanId(plan.id)}
               >
@@ -195,9 +194,9 @@ export function ModalUpdateEnrollment({ isOpen, onClose, enrollment }) {
           Cancelar
         </button>
         <button type="submit" disabled={isSubmitting} className="save-button">
-          {isSubmitting ? 'Salvando...' : 'Salvar Plano'}
+          {isSubmitting ? 'Salvando...' : 'Salvar Alterações'}
         </button>
       </ContainerSaveButton>
-    </Container>
+    </ModalForm>
   );
 }

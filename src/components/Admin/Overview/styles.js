@@ -1,81 +1,63 @@
 import styled from 'styled-components';
+import { device } from '../../../styles/breakpoints';
 
-export const Container = styled.main`
+export const Container = styled.div`
   width: 100%;
-  height: 100vh;
-  position: relative;
+  flex: 1;
   background-color: var(--background-color);
 `;
 
-export const ContentContainer = styled.main`
+export const ContentContainer = styled.div`
   width: 100%;
-  height: 100%;
-  padding: 30px;
-`;
-
-export const ModalDate = styled.section`
-  width: 100%;
-  height: 100vh;
+  max-width: 1400px;
+  margin: 0 auto;
+  padding: 32px;
   display: flex;
   flex-direction: column;
-  justify-content: center;
-  align-items: center;
+  gap: 24px;
 
-  position: absolute;
-  background-color: rgba(25, 25, 25, 0.6);
-  height: 100%;
-  width: 100%;
-  z-index: 3;
-`;
-
-export const HeroContainer = styled.section`
-  width: 100%;
-  display: flex;
-  justify-content: space-between;
-`;
-
-export const TitleContainer = styled.div``;
-
-export const Title = styled.div`
-  font-size: 2rem;
-  font-weight: 700;
-`;
-
-export const Description = styled.div`
-  font-weight: 500;
-  color: var(--tertiary-color);
-`;
-
-export const Find = styled.div`
-  width: 220px;
-  height: 42px;
-
-  input {
-    width: 100%;
-    height: 100%;
-    border-radius: 10px;
-    padding: 12px;
-
-    font-size: 0.9rem;
-    font-weight: 400;
-    background-color: var(--background-cards-color);
-    border: 2px solid var(--border-cards-color);
+  @media ${device.tablet} {
+    padding: 24px 18px;
+    gap: 20px;
   }
 `;
 
-export const UpContainer = styled.section`
-  width: 100%;
-  height: 170px;
-  margin-top: 45px;
+export const ModalOverlay = styled.div`
+  position: fixed;
+  inset: 0;
+  padding: 20px;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  background-color: var(--overlay-backdrop-color);
+  z-index: 40;
 `;
 
-export const ContainerStatusRealTime = styled.section`
+export const HeroContainer = styled.header`
   width: 100%;
-  height: 190px;
-  margin-top: 20px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 16px;
 `;
 
-export const ContainerLastEnrollments = styled.section`
-  margin-top: 20px;
+export const TitleContainer = styled.div`
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+
+  h1 {
+    font-size: var(--title-h1-style-font-size);
+    font-weight: var(--title-h1-style-font-weight);
+    color: var(--primary-text-color);
+  }
+
+  p {
+    font-size: var(--paragraph-h3-style-font-size);
+    color: var(--tertiary-text-color);
+  }
+`;
+
+export const SectionBlock = styled.section`
   width: 100%;
 `;
