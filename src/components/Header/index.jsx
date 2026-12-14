@@ -13,12 +13,15 @@ import {
   NavMenu,
   NavRouteLink,
   NavAnchorLink,
+  AdminNavLink,
   ActionsContainer,
   IconButton,
+  BellIcon,
   ActionButton,
   ProfileBadge,
   LogoutButton,
   MobileMenuButton,
+  MenuIcon,
   MobileDrawer,
   MobileProfileRow,
   MobileNavList,
@@ -54,6 +57,9 @@ export function Header() {
           <NavRouteLink to="/">Início</NavRouteLink>
           <NavAnchorLink href="#minha-matricula">Minha matrícula</NavAnchorLink>
           <NavAnchorLink href="#avisos">Avisos</NavAnchorLink>
+          {userInfo?.admin && (
+            <AdminNavLink to="/admin/dashboard">Painel Admin</AdminNavLink>
+          )}
         </NavMenu>
 
         <ActionsContainer>
@@ -112,6 +118,14 @@ export function Header() {
             <NavAnchorLink href="#avisos" onClick={() => setMenuOpen(false)}>
               Avisos
             </NavAnchorLink>
+            {userInfo?.admin && (
+              <AdminNavLink
+                to="/admin/dashboard"
+                onClick={() => setMenuOpen(false)}
+              >
+                Painel Admin
+              </AdminNavLink>
+            )}
           </MobileNavList>
 
           <MobileActionsList>

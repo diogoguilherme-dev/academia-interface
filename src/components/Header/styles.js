@@ -65,6 +65,15 @@ export const NavAnchorLink = styled.a`
   ${navLinkStyles}
 `;
 
+export const AdminNavLink = styled(Link)`
+  ${navLinkStyles}
+  color: var(--secondary-color);
+
+  &:hover {
+    color: var(--rgba-hover-color);
+  }
+`;
+
 export const ActionsContainer = styled.div`
   display: flex;
   align-items: center;
