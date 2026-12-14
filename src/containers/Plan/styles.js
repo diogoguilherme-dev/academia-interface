@@ -1,164 +1,144 @@
 import styled from 'styled-components';
-import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { Link } from 'react-router-dom';
+import { device } from '../../styles/breakpoints';
 
 export const Container = styled.main`
   width: 100%;
-  height: 100%;
+  min-height: 100vh;
   display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 50px;
-  background-color: #121214;
+  background-color: var(--background-color);
 `;
 
-export const LeftContainer = styled.main`
+export const LeftContainer = styled.section`
   width: 50%;
-`;
-
-export const InsideContainer = styled.main`
+  min-height: 100vh;
+  padding: 40px 24px;
   display: flex;
   justify-content: center;
   align-items: center;
+
+  @media ${device.laptop} {
+    width: 100%;
+  }
+
+  @media ${device.mobile} {
+    padding: 32px 18px;
+  }
 `;
 
-export const ContentInsideContainer = styled.section`
+export const ContentInsideContainer = styled.div`
+  width: 100%;
+  max-width: 460px;
   display: flex;
   flex-direction: column;
-  justify-content: center;
   align-items: center;
-  width: 550px;
-  gap: 25px;
+  gap: 22px;
+`;
 
-  h3 {
-    width: 100%;
-    font-size: 3rem;
-    text-align: center;
+export const HeaderGroup = styled.div`
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+
+  h1 {
+    font-size: clamp(1.85rem, 3.2vw, 2.5rem);
+    font-weight: 700;
+    line-height: 1.15;
+    color: var(--primary-text-color);
 
     span {
-      color: #ccff00;
+      color: var(--secondary-color);
     }
   }
 
   p {
-    font-weight: 400;
-    font-size: 18px;
-    color: #71717a;
-
-    span {
-      color: #ccff00;
-    }
+    font-size: clamp(0.95rem, 1.4vw, 1.05rem);
+    color: var(--tertiary-text-color);
   }
 `;
 
-export const CardsPlansConteiner = styled.div`
+export const CardsPlansContainer = styled.div`
   width: 100%;
 `;
 
-export const IconTitle = styled.div`
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 10px;
+export const FooterText = styled.p`
+  font-size: 0.95rem;
+  color: var(--tertiary-text-color);
+  text-align: center;
+`;
 
-  h1 {
-    font-weight: 700;
-    font-size: 2.5rem;
+export const LinkLogin = styled(Link)`
+  color: var(--secondary-color);
+  font-weight: 700;
 
-    span {
-      color: #ccff00;
-    }
+  &:hover {
+    text-decoration: underline;
   }
 `;
 
-export const DumbbellIcon = styled(FontAwesomeIcon)`
-  font-size: 60px;
-
-  path {
-    fill: #ccff00;
-  }
-`;
-
-export const RightContainer = styled.main`
-  width: 50vw;
+export const RightContainer = styled.aside`
+  width: 50%;
+  min-height: 100vh;
+  position: sticky;
+  top: 0;
   height: 100vh;
-  position: relative;
   display: flex;
-  align-items: center;
+  align-items: flex-end;
   justify-content: center;
+  overflow: hidden;
 
   img {
+    position: absolute;
+    inset: 0;
     width: 100%;
-    height: 100vh;
+    height: 100%;
     object-fit: cover;
   }
 
   &::after {
     content: '';
     position: absolute;
-    bottom: 0;
-    left: 0;
-    width: 100%;
-    height: 60%;
+    inset: 0;
     background: linear-gradient(
       to bottom,
-      rgba(18, 18, 20, 0) 0%,
-      rgb(0, 0, 0) 100%
+      rgba(18, 18, 20, 0.15) 0%,
+      rgba(0, 0, 0, 0.92) 100%
     );
     pointer-events: none;
   }
+
+  @media ${device.laptop} {
+    display: none;
+  }
 `;
 
-export const Buttonplan = styled.button`
+export const Slug = styled.div`
+  position: relative;
+  z-index: 2;
   width: 100%;
-  height: 55px;
-  border-radius: 30px;
-  background-color: #ccff00;
-  border: none;
-
-  color: #000;
-  font-size: 16px;
-  font-weight: 700;
-
-  &&:hover {
-    background-color: #9bbe0c;
-    border: 3px solid #495a06;
-  }
-
-  &&:active {
-    background-color: #bfe919;
-  }
-`;
-
-export const Slug = styled.section`
-  position: absolute;
-  bottom: 140px;
+  max-width: 560px;
+  padding: 0 36px 80px;
   display: flex;
   flex-direction: column;
   align-items: center;
-  justify-content: center;
-  gap: 20px;
-  z-index: 4;
+  gap: 16px;
+  text-align: center;
 
-  h1 {
-    width: 630px;
-    font-size: 58px;
-    color: #fff;
-    text-align: center;
+  h2 {
+    font-size: clamp(2rem, 3.2vw, 3rem);
+    font-weight: 700;
+    line-height: 1.15;
+    color: var(--primary-text-color);
+
+    span {
+      color: var(--secondary-color);
+    }
   }
 
   p {
-    color: #71717a;
-    width: 620px;
-    font-size: 18px;
-    text-align: justify;
+    color: var(--muted-text-color);
+    font-size: 1.05rem;
+    line-height: 1.5;
   }
-
-  span {
-    color: #ccff00;
-  }
-`;
-
-export const LinkLogin = styled(Link)`
-  color: #ccff00;
 `;

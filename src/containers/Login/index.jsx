@@ -1,45 +1,47 @@
-import loginImage from '../../assets/login-image-2-edit.jpg';
-import { faDumbbell } from '@fortawesome/free-solid-svg-icons';
 import { useForm } from 'react-hook-form';
 import { yupResolver } from '@hookform/resolvers/yup';
 import * as Yup from 'yup';
-import { api } from '../../services/api';
-import { toast } from 'react-toastify';
 import { useNavigate } from 'react-router-dom';
+import { toast } from 'react-toastify';
+import loginImage from '../../assets/login-image-2-edit.jpg';
+import { api } from '../../services/api';
 import { useUser } from '../../hooks/UserContext';
-
+import { ButtonLogin } from '../../components/User/ButtonLogin';
+import { Logo } from '../../components/Logo';
 import {
   Container,
   LeftContainer,
-  RightContainer,
-  InsideContainer,
   ContentInsideContainer,
+  HeaderGroup,
   Form,
-  DownInsideContainerButtons,
+  FieldGroup,
   InputLogin,
-  Slug,
+  DownInsideContainerButtons,
+  RememberLabel,
+  ForgotPasswordButton,
+  FooterText,
   LinkHome,
+  RightContainer,
+  Slug,
 } from './styles';
-import { ButtonLogin } from '../../components/ButtonLogin';
-import { Logo } from '../../components/Logo';
+
+const schema = Yup.object({
+  email: Yup.string()
+    .email('Digite um email válido')
+    .required('O email é obrigatório.'),
+  password: Yup.string()
+    .min(1, 'A senha é obrigatória.')
+    .required('Digite sua senha'),
+}).required();
 
 export function Login() {
   const navigate = useNavigate();
   const { putUserData } = useUser();
 
-  const schema = Yup.object({
-    email: Yup.string()
-      .email('Digite um email válido')
-      .required('O email é obrigatório.'),
-    password: Yup.string()
-      .min(1, 'A senha é obrigatória.')
-      .required('Digite sua senha'),
-  }).required();
-
   const {
     register,
     handleSubmit,
-    formState: { errors },
+    formState: { errors, isSubmitting },
   } = useForm({
     resolver: yupResolver(schema),
   });
@@ -73,60 +75,90 @@ export function Login() {
               ) {
                 return 'Email ou senha incorretos.';
               }
-
               return 'Falha no sistema. Tente novamente!';
             },
           },
         },
       );
-
       putUserData(userData);
-    } catch (err) {}
+    } catch {}
   };
+
   return (
     <Container>
       <LeftContainer>
-        <InsideContainer>
-          <ContentInsideContainer>
-            <Logo />
+        <ContentInsideContainer>
+          <Logo />
 
-            <h3>Bem-vindo de volta!</h3>
+          <HeaderGroup>
+            <h1>Bem-vindo de volta!</h1>
             <p>Insira seus dados para acessar sua conta</p>
+          </HeaderGroup>
 
-            <Form onSubmit={handleSubmit(onSubmit)}>
+          <Form onSubmit={handleSubmit(onSubmit)} noValidate>
+            <FieldGroup>
               <InputLogin
                 placeholder="Seu e-mail"
                 type="email"
+                aria-label="Seu e-mail"
+                aria-invalid={Boolean(errors?.email)}
                 {...register('email')}
               />
-              <p className="InputNotice">{errors?.email?.message}</p>
+              {errors?.email?.message && (
+                <p className="input-notice" role="alert">
+                  {errors.email.message}
+                </p>
+              )}
+            </FieldGroup>
 
+            <FieldGroup>
               <InputLogin
                 placeholder="Sua senha"
                 type="password"
+                aria-label="Sua senha"
+                aria-invalid={Boolean(errors?.password)}
                 {...register('password')}
               />
-              <p className="InputNotice">{errors?.password?.message}</p>
+              {errors?.password?.message && (
+                <p className="input-notice" role="alert">
+                  {errors.password.message}
+                </p>
+              )}
+            </FieldGroup>
 
-              <DownInsideContainerButtons>
-                <p>Lembre-me</p>
+            <DownInsideContainerButtons>
+              <RememberLabel>
+                <input type="checkbox" defaultChecked />
+                <span>Lembre-me</span>
+              </RememberLabel>
 
-                <p>Esqueceu a sua senha?</p>
-              </DownInsideContainerButtons>
-              <ButtonLogin type="submit">Entrar</ButtonLogin>
-            </Form>
-            <p>
-              Não tem uma conta? <LinkHome to="/cadastro">Cadastre-se</LinkHome>
-            </p>
-          </ContentInsideContainer>
-        </InsideContainer>
+              <ForgotPasswordButton
+                type="button"
+                onClick={() =>
+                  toast.info('Recuperação de senha estará disponível em breve.')
+                }
+              >
+                Esqueceu a sua senha?
+              </ForgotPasswordButton>
+            </DownInsideContainerButtons>
+
+            <ButtonLogin type="submit" disabled={isSubmitting}>
+              {isSubmitting ? 'Entrando...' : 'Entrar'}
+            </ButtonLogin>
+          </Form>
+
+          <FooterText>
+            Não tem uma conta? <LinkHome to="/cadastro">Cadastre-se</LinkHome>
+          </FooterText>
+        </ContentInsideContainer>
       </LeftContainer>
-      <RightContainer>
-        <img src={loginImage} alt="imagem-da-academia" />
+
+      <RightContainer aria-label="Apresentação Forge Gym">
+        <img src={loginImage} alt="Ambiente de treino da Forge Gym" />
         <Slug>
-          <h1>
+          <h2>
             A sua <span>melhor versão</span> e <span>saúde</span> começa aqui.
-          </h1>
+          </h2>
           <p>
             Foco, saúde e comunidade. Junte-se a nós para transformar seus
             objetivos em realidade.

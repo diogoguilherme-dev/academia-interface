@@ -1,37 +1,54 @@
 import styled from 'styled-components';
+import { device } from '../../styles/breakpoints';
 
-export const Container = styled.main`
-  background-color: var(--background-color);
+export const Container = styled.div`
   width: 100%;
-  height: calc(100vh - 90px);
+  flex: 1;
+  background-color: var(--background-color);
+  display: flex;
+  justify-content: center;
+`;
+
+export const ContentContainer = styled.div`
+  width: 100%;
+  max-width: 1280px;
+  padding: 32px;
   display: flex;
   flex-direction: column;
-  justify-content: center;
-  align-items: center;
-`;
-export const ContentContainer = styled.main`
-  width: 70%;
-  height: 100%;
-  padding: 30px;
+  gap: 24px;
+
+  @media ${device.tablet} {
+    padding: 24px 20px;
+    gap: 20px;
+  }
 `;
 
 export const WelcomeContainer = styled.section`
   display: flex;
   flex-direction: column;
-  gap: 10px;
+  gap: 8px;
+
   h1 {
-    font-size: 2.1rem;
+    font-size: clamp(1.65rem, 3vw, 2.15rem);
+    font-weight: 700;
+    color: var(--primary-text-color);
   }
 
   p {
-    font-size: 18px;
-    margin-bottom: 25px;
-    color: var(--primary-text-color);
+    font-size: clamp(0.95rem, 1.5vw, 1.1rem);
+    color: var(--muted-text-color);
   }
 `;
-export const UpInsideContentContainer = styled.section`
-  display: flex;
-  justify-content: space-between;
+
+export const CardsGrid = styled.div`
+  width: 100%;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 24px;
+  align-items: stretch;
+
+  @media ${device.laptop} {
+    grid-template-columns: 1fr;
+    gap: 20px;
+  }
 `;
-
-

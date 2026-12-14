@@ -1,49 +1,47 @@
-import loginImage from '../../assets/login-image-2-edit.jpg';
-import { faDumbbell } from '@fortawesome/free-solid-svg-icons';
 import { useForm } from 'react-hook-form';
 import { yupResolver } from '@hookform/resolvers/yup';
 import * as Yup from 'yup';
+import { useNavigate } from 'react-router-dom';
+import { toast } from 'react-toastify';
+import loginImage from '../../assets/login-image-2-edit.jpg';
+import { ButtonLogin } from '../../components/User/ButtonLogin';
+import { Logo } from '../../components/Logo';
+import { api } from '../../services/api';
 import {
   Container,
   LeftContainer,
-  RightContainer,
-  InsideContainer,
   ContentInsideContainer,
-  IconTitle,
+  HeaderGroup,
   Form,
-  DumbbellIcon,
-  DownInsideContainerButtons,
+  FieldGroup,
   InputRegister,
-  Slug,
+  FooterText,
   LinkLogin,
+  RightContainer,
+  Slug,
 } from './styles';
-import { ButtonLogin } from '../../components/ButtonLogin';
-import { api } from '../../services/api';
-import { toast } from 'react-toastify';
-import { useNavigate } from 'react-router-dom';
-import { Logo } from '../../components/Logo';
+
+const schema = Yup.object({
+  cpf: Yup.string().required('Insira seu CPF'),
+  name: Yup.string().required('Insira seu nome'),
+  email: Yup.string()
+    .email('Digite um email válido')
+    .required('O email é obrigatório'),
+  password: Yup.string()
+    .min(6, 'Sua senha deve conter no mínimo 6 caracteres')
+    .required('Digite sua senha'),
+  confirmPassword: Yup.string()
+    .oneOf([Yup.ref('password')], 'As senhas devem ser iguais.')
+    .required('As senhas devem ser iguais.'),
+}).required();
 
 export function Register() {
   const navigate = useNavigate();
 
-  const schema = Yup.object({
-    cpf: Yup.string().required('Insira seu cpf'),
-    name: Yup.string().required('Insira seu nome'),
-    email: Yup.string()
-      .email('Digite um email válido')
-      .required('O email é obrigatório'),
-    password: Yup.string()
-      .min(6, 'Sua senha deve conter no mínimo 6 caracteres')
-      .required('Digite sua senha'),
-    confirmPassword: Yup.string()
-      .oneOf([Yup.ref('password')], 'As senhas devem ser iguais.')
-      .required('As senhas devem ser iguais.'),
-  }).required();
-
   const {
     register,
     handleSubmit,
-    formState: { errors },
+    formState: { errors, isSubmitting },
   } = useForm({
     resolver: yupResolver(schema),
   });
@@ -69,89 +67,129 @@ export function Register() {
       } = userData;
 
       if (userData.status === 200 || userData.status === 201) {
+        sessionStorage.setItem('user_id', id);
+        toast.success('Tudo certo! Continue e selecione seu plano.');
         setTimeout(() => {
           navigate('/plano');
-        }, 3000);
-        toast.success('Tudo certo! Continue e selecione seu plano.');
-        sessionStorage.setItem('user_id', id);
+        }, 2000);
       } else if (userData.status === 409) {
-        toast.error('Email ou CPF ja cadastrado.');
+        toast.error('Email ou CPF já cadastrado.');
       } else {
         throw new Error();
       }
-    } catch (error) {
-      toast.error('Falha no sistema. Recarreguei a página e tente novamente.');
+    } catch {
+      toast.error('Falha no sistema. Recarregue a página e tente novamente.');
     }
   };
+
   return (
     <Container>
       <LeftContainer>
-        <InsideContainer>
-          <ContentInsideContainer>
-            <Logo />
+        <ContentInsideContainer>
+          <Logo />
 
-            <h3>
-              Bem-vindo a <br /> FORCE <span>GYM</span>
-            </h3>
+          <HeaderGroup>
+            <h1>
+              Bem-vindo à <br />
+              FORGE <span>GYM</span>
+            </h1>
             <p>Insira seus dados para criar sua conta:</p>
+          </HeaderGroup>
 
-            <Form onSubmit={handleSubmit(onSubmit)}>
+          <Form onSubmit={handleSubmit(onSubmit)} noValidate>
+            <FieldGroup>
               <InputRegister
-                placeholder="Seu cpf"
+                placeholder="Seu CPF"
                 type="text"
+                aria-label="Seu CPF"
+                aria-invalid={Boolean(errors?.cpf)}
                 {...register('cpf')}
               />
-              <p className="InputNotice">{errors?.cpf?.message}</p>
+              {errors?.cpf?.message && (
+                <p className="input-notice" role="alert">
+                  {errors.cpf.message}
+                </p>
+              )}
+            </FieldGroup>
 
+            <FieldGroup>
               <InputRegister
                 placeholder="Seu nome completo"
                 type="text"
+                aria-label="Seu nome completo"
+                aria-invalid={Boolean(errors?.name)}
                 {...register('name')}
               />
-              <p className="InputNotice">{errors?.name?.message}</p>
+              {errors?.name?.message && (
+                <p className="input-notice" role="alert">
+                  {errors.name.message}
+                </p>
+              )}
+            </FieldGroup>
 
+            <FieldGroup>
               <InputRegister
                 placeholder="Seu e-mail"
                 type="email"
+                aria-label="Seu e-mail"
+                aria-invalid={Boolean(errors?.email)}
                 {...register('email')}
               />
-              <p className="InputNotice">{errors?.email?.message}</p>
+              {errors?.email?.message && (
+                <p className="input-notice" role="alert">
+                  {errors.email.message}
+                </p>
+              )}
+            </FieldGroup>
 
+            <FieldGroup>
               <InputRegister
                 placeholder="Sua senha"
                 type="password"
+                aria-label="Sua senha"
+                aria-invalid={Boolean(errors?.password)}
                 {...register('password')}
               />
-              <p className="InputNotice">{errors?.password?.message}</p>
+              {errors?.password?.message && (
+                <p className="input-notice" role="alert">
+                  {errors.password.message}
+                </p>
+              )}
+            </FieldGroup>
 
+            <FieldGroup>
               <InputRegister
                 placeholder="Confirme sua senha"
                 type="password"
+                aria-label="Confirme sua senha"
+                aria-invalid={Boolean(errors?.confirmPassword)}
                 {...register('confirmPassword')}
               />
-              <p className="InputNotice">{errors?.confirmPassword?.message}</p>
+              {errors?.confirmPassword?.message && (
+                <p className="input-notice" role="alert">
+                  {errors.confirmPassword.message}
+                </p>
+              )}
+            </FieldGroup>
 
-              <DownInsideContainerButtons>
-                <p>Lembre-me</p>
+            <ButtonLogin type="submit" disabled={isSubmitting}>
+              {isSubmitting ? 'Cadastrando...' : 'Avançar'}
+            </ButtonLogin>
+          </Form>
 
-                <p>Esqueceu a sua senha?</p>
-              </DownInsideContainerButtons>
-              <ButtonLogin type="submit">Avançar</ButtonLogin>
-            </Form>
-            <p>
-              Ja tem conta?
-              <LinkLogin to="/login">Entre na sua conta</LinkLogin>
-            </p>
-          </ContentInsideContainer>
-        </InsideContainer>
+          <FooterText>
+            Já tem conta? <LinkLogin to="/login">Entre na sua conta</LinkLogin>
+          </FooterText>
+        </ContentInsideContainer>
       </LeftContainer>
-      <RightContainer>
-        <img src={loginImage} alt="imagem-da-academia" />
+
+      <RightContainer aria-label="Apresentação Forge Gym">
+        <img src={loginImage} alt="Ambiente de treino da Forge Gym" />
         <Slug>
-          <h1>
+          <h2>
             A jornada para o <br />
-            <span> seu auge</span> começa com o <span>primeiro passo.</span>
-          </h1>
+            <span>seu auge</span> começa com o <span>primeiro passo.</span>
+          </h2>
           <p>
             Escolha seu plano, defina suas metas e tenha acesso a treinos e
             acompanhamento profissional completo.
