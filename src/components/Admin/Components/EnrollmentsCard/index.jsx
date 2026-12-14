@@ -1,6 +1,8 @@
+import { useState } from 'react';
 import { faPenToSquare, faTrashCan } from '@fortawesome/free-regular-svg-icons';
 import { endDateFormatter } from '../../../../utils/endDateFormatter';
 import { useEnrollments } from '../../../../hooks/useEnrollments';
+import { ModalNewEnrollment } from '../ModalNewEnrollment';
 import { ModalUpdateEnrollment } from '../ModalUpdateEnrollment';
 import { formatterCpf } from '../../../../utils/formatterCpf';
 import {
@@ -10,7 +12,7 @@ import {
   UpContainer,
   Find,
   ContainerButtons,
-  LinkEnrollment,
+  NewEnrollmentButton,
   DeleteButton,
   TableWrapper,
   EnrollmentsTable,
@@ -26,6 +28,8 @@ import {
 } from './styles';
 
 export function EnrollmentsCard({ onlyActive, onSuccess }) {
+  const [isNewModalOpen, setIsNewModalOpen] = useState(false);
+
   const {
     enrollments,
     search,
@@ -40,6 +44,16 @@ export function EnrollmentsCard({ onlyActive, onSuccess }) {
 
   return (
     <Container>
+      {isNewModalOpen && (
+        <ModalOverlay onClick={() => setIsNewModalOpen(false)}>
+          <ModalNewEnrollment
+            isOpen={isNewModalOpen}
+            onClose={() => setIsNewModalOpen(false)}
+            onSuccess={onSuccess}
+          />
+        </ModalOverlay>
+      )}
+
       {editingEnrollment && (
         <ModalOverlay onClick={() => setEditingEnrollment(null)}>
           <ModalUpdateEnrollment
@@ -64,9 +78,12 @@ export function EnrollmentsCard({ onlyActive, onSuccess }) {
           </Find>
 
           <ContainerButtons>
-            <LinkEnrollment to="/cadastro">
+            <NewEnrollmentButton
+              type="button"
+              onClick={() => setIsNewModalOpen(true)}
+            >
               <span>+</span> Nova Matrícula
-            </LinkEnrollment>
+            </NewEnrollmentButton>
 
             {selectedIds?.length > 0 && (
               <DeleteButton type="button" onClick={handleBulkDelete}>

@@ -1,6 +1,5 @@
 import styled from 'styled-components';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
-import { Link } from 'react-router-dom';
 import { device } from '../../../../styles/breakpoints';
 
 export const Container = styled.div`
@@ -78,7 +77,6 @@ export const ContainerButtons = styled.div`
     flex-direction: column;
     width: 100%;
 
-    a,
     button {
       width: 100%;
     }
@@ -109,7 +107,7 @@ export const DeleteButton = styled.button`
   }
 `;
 
-export const LinkEnrollment = styled(Link)`
+export const NewEnrollmentButton = styled.button`
   display: inline-flex;
   align-items: center;
   justify-content: center;
