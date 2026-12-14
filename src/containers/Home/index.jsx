@@ -19,7 +19,11 @@ export function Home() {
       <ContentContainer>
         <WelcomeContainer>
           <h1>Olá, {userInfo.name}!</h1>
-          <p>Acompanhe o status do seu plano e o movimento da academia.</p>
+          <p>
+            {userInfo.admin
+              ? 'Acompanhe o movimento da academia e acesse o gerenciamento do sistema.'
+              : 'Acompanhe o status do seu plano e o movimento da academia.'}
+          </p>
         </WelcomeContainer>
 
         <CardsGrid>

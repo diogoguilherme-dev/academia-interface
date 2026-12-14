@@ -55,7 +55,11 @@ export function Header() {
 
         <NavMenu aria-label="Navegação principal">
           <NavRouteLink to="/">Início</NavRouteLink>
-          <NavAnchorLink href="#minha-matricula">Minha matrícula</NavAnchorLink>
+          {!userInfo?.admin && (
+            <NavAnchorLink href="#minha-matricula">
+              Minha matrícula
+            </NavAnchorLink>
+          )}
           <NavAnchorLink href="#avisos">Avisos</NavAnchorLink>
           {userInfo?.admin && (
             <AdminNavLink to="/admin/dashboard">Painel Admin</AdminNavLink>
@@ -109,12 +113,14 @@ export function Header() {
             <NavRouteLink to="/" onClick={() => setMenuOpen(false)}>
               Início
             </NavRouteLink>
-            <NavAnchorLink
-              href="#minha-matricula"
-              onClick={() => setMenuOpen(false)}
-            >
-              Minha matrícula
-            </NavAnchorLink>
+            {!userInfo?.admin && (
+              <NavAnchorLink
+                href="#minha-matricula"
+                onClick={() => setMenuOpen(false)}
+              >
+                Minha matrícula
+              </NavAnchorLink>
+            )}
             <NavAnchorLink href="#avisos" onClick={() => setMenuOpen(false)}>
               Avisos
             </NavAnchorLink>

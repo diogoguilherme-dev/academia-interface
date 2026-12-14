@@ -1,4 +1,5 @@
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
+import { Link } from 'react-router-dom';
 import styled from 'styled-components';
 import { device } from '../../../styles/breakpoints';
 
@@ -76,6 +77,23 @@ export const StatusEnrollment = styled.div`
   }
 `;
 
+export const AdminBadge = styled.div`
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 6px 14px;
+  border-radius: 999px;
+  background-color: var(--rgba-secondary-color);
+  border: 1px solid var(--rgba-secondary-border);
+
+  span {
+    font-size: 0.9rem;
+    font-weight: 600;
+    color: var(--secondary-color);
+  }
+`;
+
 export const PointIcon = styled(FontAwesomeIcon)`
   font-size: 0.6rem;
   color: ${(props) =>
@@ -91,6 +109,7 @@ export const EnrollmentValues = styled.div`
 
   p {
     font-size: 1rem;
+    line-height: 1.4;
     color: var(--muted-text-color);
   }
 
@@ -145,4 +164,34 @@ export const EnrollmentsButtons = styled.div`
   @media ${device.mobile} {
     flex-direction: column;
   }
+`;
+
+export const AdminPanelLink = styled(Link)`
+  flex: 1;
+  min-height: 44px;
+  padding: 0 18px;
+  border-radius: 12px;
+  background-color: var(--secondary-color);
+  border: 2px solid transparent;
+  color: var(--secondary-text-color);
+  font-weight: 700;
+  font-size: 0.95rem;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  transition: all 0.2s ease;
+
+  &:hover {
+    background-color: var(--hover-active-button-background-color);
+    border: var(--hover-active-button-border);
+  }
+
+  &:active {
+    background-color: var(--active-buttons-background-color);
+  }
+`;
+
+export const ArrowIcon = styled(FontAwesomeIcon)`
+  font-size: 0.95rem;
 `;

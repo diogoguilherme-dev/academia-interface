@@ -1,6 +1,12 @@
 import { useEffect, useState } from 'react';
-import { faCircle, faCreditCard } from '@fortawesome/free-solid-svg-icons';
+import {
+  faArrowRight,
+  faCircle,
+  faCreditCard,
+  faUserShield,
+} from '@fortawesome/free-solid-svg-icons';
 import { toast } from 'react-toastify';
+import { useUser } from '../../../hooks/UserContext';
 import { api } from '../../../services/api';
 import { valueFormatter } from '../../../utils/valueFormatter';
 import { endDateFormatter } from '../../../utils/endDateFormatter';
@@ -11,30 +17,88 @@ import {
   CreditCardIcon,
   ContainerStatusEnrollment,
   StatusEnrollment,
+  AdminBadge,
   PointIcon,
   EnrollmentValues,
   EnrollmentsButtons,
+  AdminPanelLink,
+  ArrowIcon,
 } from './styles';
 
 export function Enrollments() {
+  const { userInfo } = useUser();
+  const isAdmin = Boolean(userInfo?.admin);
+
   const [enrollment, setEnrollment] = useState(null);
   const [planName, setPlanName] = useState('');
   const [planPrice, setPlanPrice] = useState('');
+  const [loading, setLoading] = useState(!isAdmin);
 
   useEffect(() => {
+    if (isAdmin) return;
+
     async function loadEnrollment() {
-      const { data } = await api.get('/enrollments/me');
-      setEnrollment(data);
-      setPlanName(data?.plan?.name || 'Sem plano');
-      setPlanPrice(valueFormatter(data?.plan?.value || 0));
+      try {
+        const { data } = await api.get('/enrollments/me');
+        setEnrollment(data);
+        setPlanName(data?.plan?.name || 'Sem plano');
+        setPlanPrice(valueFormatter(data?.plan?.value || 0));
+      } catch {
+        setEnrollment(null);
+        setPlanName('Sem plano vinculado');
+        setPlanPrice(valueFormatter(0));
+      } finally {
+        setLoading(false);
+      }
     }
 
     loadEnrollment();
-  }, []);
+  }, [isAdmin]);
 
   function handleActionNotice(actionName) {
     toast.info(
       `${actionName} estará disponível em breve. Para alterações imediatas, procure a recepção.`,
+    );
+  }
+
+  if (isAdmin) {
+    return (
+      <EnrollmentsContainer aria-labelledby="admin-access-title">
+        <ContentEnrollmentsContainer>
+          <TitleContainer>
+            <CreditCardIcon icon={faUserShield} aria-hidden="true" />
+            <h2 id="admin-access-title" className="name">
+              Acesso Administrativo
+            </h2>
+          </TitleContainer>
+
+          <ContainerStatusEnrollment>
+            <h3 className="plan">Administrador</h3>
+            <AdminBadge role="status">
+              <PointIcon $active icon={faCircle} aria-hidden="true" />
+              <span>Isento de matrícula</span>
+            </AdminBadge>
+          </ContainerStatusEnrollment>
+
+          <EnrollmentValues>
+            <p>
+              Contas administrativas não possuem plano ou cobrança mensal
+              vinculada.
+            </p>
+            <p>
+              Permissão:
+              <span>Gestão completa da academia</span>
+            </p>
+          </EnrollmentValues>
+
+          <EnrollmentsButtons>
+            <AdminPanelLink to="/admin/dashboard">
+              Acessar Painel Admin
+              <ArrowIcon icon={faArrowRight} aria-hidden="true" />
+            </AdminPanelLink>
+          </EnrollmentsButtons>
+        </ContentEnrollmentsContainer>
+      </EnrollmentsContainer>
     );
   }
 
@@ -52,7 +116,7 @@ export function Enrollments() {
         </TitleContainer>
 
         <ContainerStatusEnrollment>
-          <h3 className="plan">{planName || 'Carregando...'}</h3>
+          <h3 className="plan">{loading ? 'Carregando...' : planName}</h3>
           <StatusEnrollment $active={enrollment?.active} role="status">
             <PointIcon
               $active={enrollment?.active}
