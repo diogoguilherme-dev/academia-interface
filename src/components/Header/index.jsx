@@ -1,59 +1,138 @@
-import { faBars } from '@fortawesome/free-solid-svg-icons';
+import { useState } from 'react';
+import { faBars, faXmark } from '@fortawesome/free-solid-svg-icons';
 import { faBell } from '@fortawesome/free-regular-svg-icons';
+import { useNavigate } from 'react-router-dom';
+import { toast } from 'react-toastify';
 import AvatarImage from '../../assets/imagem-avatar.png';
 import { useUser } from '../../hooks/UserContext';
-
+import { Logo } from '../Logo';
 import {
   HeaderContainer,
-  LinkMenu,
-  LinkNav,
-  ProfileConteiner,
-  ContentProfileConteiner,
-  ProfileInformation,
-  Logout,
-  BellIcon,
-  HamburguerMenuIcon,
+  HeaderContent,
+  BrandLink,
+  NavMenu,
+  NavRouteLink,
+  NavAnchorLink,
+  ActionsContainer,
+  IconButton,
+  ActionButton,
+  ProfileBadge,
+  LogoutButton,
+  MobileMenuButton,
+  MobileDrawer,
+  MobileProfileRow,
+  MobileNavList,
+  MobileActionsList,
 } from './styles';
-import { useNavigate } from 'react-router-dom';
-import { Logo } from '../Logo';
 
 export function Header() {
   const navigate = useNavigate();
   const { logout, userInfo } = useUser();
+  const [menuOpen, setMenuOpen] = useState(false);
 
-  function logoutUser() {
+  if (!userInfo?.name) return null;
+
+  function handleLogout() {
+    setMenuOpen(false);
     logout();
     navigate('/login');
   }
 
+  function handleComingSoon(feature) {
+    setMenuOpen(false);
+    toast.info(`${feature} estará disponível em breve.`);
+  }
+
   return (
-    <>
-      {userInfo.name && (
-        <HeaderContainer>
+    <HeaderContainer>
+      <HeaderContent>
+        <BrandLink to="/" aria-label="Ir para o início">
           <Logo />
+        </BrandLink>
 
-          <LinkMenu>
-            <LinkNav to="/">Inicio</LinkNav>
-            <LinkNav>Minha matrícula</LinkNav>
-            <LinkNav>Avisos</LinkNav>
-          </LinkMenu>
+        <NavMenu aria-label="Navegação principal">
+          <NavRouteLink to="/">Início</NavRouteLink>
+          <NavAnchorLink href="#minha-matricula">Minha matrícula</NavAnchorLink>
+          <NavAnchorLink href="#avisos">Avisos</NavAnchorLink>
+        </NavMenu>
 
-          <ProfileConteiner>
-            <ContentProfileConteiner>
-              <BellIcon icon={faBell} />
+        <ActionsContainer>
+          <IconButton
+            type="button"
+            aria-label="Notificações"
+            onClick={() => handleComingSoon('Central de notificações')}
+          >
+            <BellIcon icon={faBell} />
+          </IconButton>
 
-              <button>Suporte</button>
+          <ActionButton
+            type="button"
+            onClick={() => handleComingSoon('Suporte ao aluno')}
+          >
+            Suporte
+          </ActionButton>
 
-              <ProfileInformation>
-                <img src={AvatarImage} alt="sua-imagem" />
-                <p>{userInfo.name}</p>
-                <HamburguerMenuIcon icon={faBars} />
-              </ProfileInformation>
-              <Logout onClick={logoutUser}>Sair</Logout>
-            </ContentProfileConteiner>
-          </ProfileConteiner>
-        </HeaderContainer>
+          <ProfileBadge>
+            <img src={AvatarImage} alt={`Foto de perfil de ${userInfo.name}`} />
+            <span>{userInfo.name}</span>
+          </ProfileBadge>
+
+          <LogoutButton type="button" onClick={handleLogout}>
+            Sair
+          </LogoutButton>
+        </ActionsContainer>
+
+        <MobileMenuButton
+          type="button"
+          aria-expanded={menuOpen}
+          aria-label={menuOpen ? 'Fechar menu' : 'Abrir menu'}
+          onClick={() => setMenuOpen((prev) => !prev)}
+        >
+          <MenuIcon icon={menuOpen ? faXmark : faBars} />
+        </MobileMenuButton>
+      </HeaderContent>
+
+      {menuOpen && (
+        <MobileDrawer>
+          <MobileProfileRow>
+            <img src={AvatarImage} alt={`Foto de perfil de ${userInfo.name}`} />
+            <span>{userInfo.name}</span>
+          </MobileProfileRow>
+
+          <MobileNavList aria-label="Navegação mobile">
+            <NavRouteLink to="/" onClick={() => setMenuOpen(false)}>
+              Início
+            </NavRouteLink>
+            <NavAnchorLink
+              href="#minha-matricula"
+              onClick={() => setMenuOpen(false)}
+            >
+              Minha matrícula
+            </NavAnchorLink>
+            <NavAnchorLink href="#avisos" onClick={() => setMenuOpen(false)}>
+              Avisos
+            </NavAnchorLink>
+          </MobileNavList>
+
+          <MobileActionsList>
+            <ActionButton
+              type="button"
+              onClick={() => handleComingSoon('Central de notificações')}
+            >
+              Notificações
+            </ActionButton>
+            <ActionButton
+              type="button"
+              onClick={() => handleComingSoon('Suporte ao aluno')}
+            >
+              Suporte
+            </ActionButton>
+            <LogoutButton type="button" onClick={handleLogout}>
+              Sair
+            </LogoutButton>
+          </MobileActionsList>
+        </MobileDrawer>
       )}
-    </>
+    </HeaderContainer>
   );
 }

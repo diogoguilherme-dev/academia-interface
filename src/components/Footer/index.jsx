@@ -1,14 +1,14 @@
-import { Conteiner, ConteinerContent } from './styles';
+import { FooterContainer, FooterContent } from './styles';
 
 export function Footer() {
   return (
-    <Conteiner>
-      <ConteinerContent>
+    <FooterContainer>
+      <FooterContent>
         <p>
           Desenvolvido por Diogo Guilherme - 2026 - Todos os direitos
           reservados.
         </p>
-      </ConteinerContent>
-    </Conteiner>
+      </FooterContent>
+    </FooterContainer>
   );
 }

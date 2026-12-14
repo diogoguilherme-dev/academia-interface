@@ -1,21 +1,24 @@
 import { Outlet, Navigate } from 'react-router-dom';
 import { Footer } from '../../components/Footer';
 import { NavMenuAdmin } from '../../components/Admin/NavMenu';
-import { Container } from './styles';
+import { LayoutWrapper, ContentWrapper, MainContent } from './styles';
 
 export function AdminLayout() {
-  const { admin: isAdmin } = JSON.parse(
-    localStorage.getItem('academia:userData'),
-  );
+  const storedUser = localStorage.getItem('academia:userData');
+  const userData = storedUser ? JSON.parse(storedUser) : null;
+  const isAdmin = Boolean(userData?.admin);
+
   return isAdmin ? (
-    <>
-      <Container>
-        <NavMenuAdmin />
-        <Outlet />
-      </Container>
-      <Footer />
-    </>
+    <LayoutWrapper>
+      <NavMenuAdmin />
+      <ContentWrapper>
+        <MainContent>
+          <Outlet />
+        </MainContent>
+        <Footer />
+      </ContentWrapper>
+    </LayoutWrapper>
   ) : (
-    <Navigate to={'/login'} />
+    <Navigate to="/login" replace />
   );
 }
