@@ -1,44 +1,38 @@
-import { useCallback, useEffect, useMemo, useState } from 'react';
-import { api } from '../services/api';
+import { useMemo, useState } from 'react';
 import { toast } from 'react-toastify';
+import { api } from '../services/api';
 import { useEnrollmentContext } from './EnrollmentContext';
 
-export function useEnrollments({ onlyActive = false, onSuccess } = {}) {
-  const {
-    enrollments,
-    setEnrollments,
-    loading,
-    fetchEnrollments,
-    updateEnrollment,
-    deleteUser,
-    bulkDeleteUsers,
-  } = useEnrollmentContext();
+export function useEnrollments({ onlyActive = false } = {}) {
+  const { enrollments, fetchEnrollments } = useEnrollmentContext();
 
   const [search, setSearch] = useState('');
   const [selectedIds, setSelectedIds] = useState([]);
   const [editingEnrollment, setEditingEnrollment] = useState(null);
 
-  useEffect(() => {
-    fetchEnrollments();
-  }, [fetchEnrollments]);
-
   const filteredEnrollments = useMemo(() => {
-    const term = search.trim().toLowerCase();
+    const normalizedSearch = search.trim().toLowerCase();
+    const numericSearch = search.replace(/\D/g, '');
 
-    return enrollments.filter(
-      (item) => {
-        if (onlyActive && !item.active) return false;
+    return enrollments.filter((enrollment) => {
+      if (onlyActive && !enrollment.active) {
+        return false;
+      }
 
-        if (!term) return true;
+      if (!normalizedSearch) {
+        return true;
+      }
 
-        const userName = item.user?.name?.toLowerCase() || '';
-        const userCpf = item.user?.cpf || '';
+      const studentName = (enrollment.user?.name || '').toLowerCase();
+      const studentCpf = String(enrollment.user?.cpf || '').replace(/\D/g, '');
 
-        return userName.includes(term) || userCpf.includes(term);
-      },
-      [enrollments, onlyActive, search],
-    );
-  });
+      const matchesName = studentName.includes(normalizedSearch);
+      const matchesCpf =
+        numericSearch.length > 0 && studentCpf.includes(numericSearch);
+
+      return matchesName || matchesCpf;
+    });
+  }, [enrollments, onlyActive, search]);
 
   function handleToggleSelect(userId) {
     if (!userId) return;
@@ -50,46 +44,41 @@ export function useEnrollments({ onlyActive = false, onSuccess } = {}) {
     );
   }
 
+  async function handleDeleteUser(userId) {
+    if (!userId) return;
+
+    try {
+      await api.delete(`/users/${userId}`);
+      setSelectedIds((prev) => prev.filter((id) => id !== userId));
+      await fetchEnrollments();
+      toast.success('Aluno excluído com sucesso!');
+    } catch {
+      toast.error('Não foi possível excluir o aluno.');
+    }
+  }
+
   async function handleBulkDelete() {
     if (selectedIds.length === 0) return;
 
-    const success = await bulkDeleteUsers(selectedIds);
-    if (success) {
+    try {
+      await Promise.all(selectedIds.map((id) => api.delete(`/users/${id}`)));
       setSelectedIds([]);
-      onSuccess?.();
+      await fetchEnrollments();
+      toast.success('Alunos excluídos com sucesso!');
+    } catch {
+      toast.error('Erro ao excluir os alunos selecionados.');
     }
-  }
-
-  async function handleDeleteUser(userId) {
-    const success = await deleteUser(userId);
-    if (success) {
-      setSelectedIds((prev) => prev.filter((id) => id !== userId));
-      onSuccess?.();
-    }
-  }
-
-  async function handleUpdateEnrollment(id, data) {
-    const success = await updateEnrollment(id, data);
-    if (success) {
-      onSuccess?.();
-    }
-    return success;
   }
 
   return {
     enrollments: filteredEnrollments,
-    setEnrollments,
-    loading,
-    fetchEnrollments,
     search,
     setSearch,
     selectedIds,
-    setSelectedIds,
+    editingEnrollment,
+    setEditingEnrollment,
     handleToggleSelect,
     handleBulkDelete,
     handleDeleteUser,
-    handleUpdateEnrollment,
-    editingEnrollment,
-    setEditingEnrollment,
   };
 }
